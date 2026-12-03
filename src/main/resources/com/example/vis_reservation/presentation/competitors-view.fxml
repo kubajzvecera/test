@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:controller="com.example.vis_reservation.presentation.CompetitorsController"
+      spacing="12.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+    <padding>
+        <Insets bottom="15.0" left="15.0" right="15.0" top="15.0"/>
+    </padding>
+
+    <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Správa soutěžících"/>
+    <Label text="WCA ID je volitelné, ale musí být unikátní." textFill="#666666"/>
+
+    <TableView fx:id="competitorTable" prefHeight="300.0" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="wcaColumn" prefWidth="120.0" text="WCA ID"/>
+            <TableColumn fx:id="nameColumn" prefWidth="220.0" text="Jméno a příjmení"/>
+            <TableColumn fx:id="nationalityColumn" prefWidth="150.0" text="Národnost"/>
+            <TableColumn fx:id="birthDateColumn" prefWidth="120.0" text="Narození"/>
+        </columns>
+    </TableView>
+
+    <VBox fx:id="adminBox" spacing="8.0">
+        <Label style="-fx-font-weight: bold;" text="Nový / upravovaný soutěžící (jen ADMIN)"/>
+        <GridPane hgap="10.0" vgap="8.0">
+            <Label text="WCA ID:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+            <TextField fx:id="wcaField" promptText="2019NOVA01" prefWidth="200.0"
+                       GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+            <Label text="Jméno:" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+            <TextField fx:id="firstNameField" prefWidth="160.0"
+                       GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+            <Label text="Příjmení:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+            <TextField fx:id="lastNameField" prefWidth="200.0"
+                       GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+            <Label text="Národnost:" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+            <TextField fx:id="nationalityField" prefWidth="160.0"
+                       GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+
+            <Label text="Narození (RRRR-MM-DD):" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+            <TextField fx:id="birthDateField" promptText="2001-05-12" prefWidth="200.0"
+                       GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        </GridPane>
+        <HBox spacing="10.0">
+            <Button fx:id="saveButton" onAction="#onSaveClick" text="Uložit"/>
+            <Button fx:id="clearButton" onAction="#onClearClick" text="Nový záznam"/>
+        </HBox>
+    </VBox>
+
+    <Label fx:id="statusLabel" wrapText="true"/>
+</VBox>
