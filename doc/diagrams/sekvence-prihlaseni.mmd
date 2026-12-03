@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor U as Uživatel
+    participant C as LoginController
+    participant A as AuthService
+    participant D as IUserDao
+    participant S as UserSqlDao
+
+    U->>C: zadá uživatelské jméno a heslo
+    C->>A: login(username, password)
+    A->>D: findByUsername(username)
+    D->>S: SELECT ... FROM APP_USER
+    S-->>D: User
+    D-->>A: User
+
+    alt uživatel neexistuje nebo heslo nesouhlasí
+        A-->>C: AuthenticationException
+        C-->>U: chybová zpráva
+    else přihlášení je platné
+        A->>A: CurrentUserContext.setCurrentUser(user)
+        A-->>C: User
+        C->>C: updateView() a onUserStateChanged
+        C-->>U: zobrazí jméno, roli a navázaného soutěžícího
+    end
+
+    U->>C: klikne Odhlásit se
+    C->>A: logout()
+    A->>A: CurrentUserContext.clear()
+    C-->>U: zobrazí přihlašovací formulář

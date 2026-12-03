@@ -1,0 +1,12 @@
+flowchart TD
+  Start((Start)) --> Input[Zadání uživatelského jména a hesla]
+  Input --> Empty{Jsou údaje vyplněné?}
+  Empty -- ne --> EmptyError[Chyba: doplňte jméno i heslo]
+  EmptyError --> Input
+  Empty -- ano --> Find[Vyhledání uživatele podle jména]
+  Find --> Valid{Uživatel existuje a heslo souhlasí?}
+  Valid -- ne --> LoginError[Chyba: neplatné přihlášení]
+  LoginError --> Input
+  Valid -- ano --> Context[Uložení uživatele do CurrentUserContext]
+  Context --> Role[Zobrazení role a dostupných akcí]
+  Role --> End((Konec))

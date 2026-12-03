@@ -1,0 +1,57 @@
+flowchart TB
+  subgraph PRES["Prezentační vrstva"]
+    APP["HelloApplication<br/>výběr úložiště + DI"]
+    FXML["FXML pohledy"]
+    CTRL["Controllery<br/>Login, Competitions, Registrations,<br/>Results, Competitors"]
+  end
+
+  subgraph DOM["Doménová vrstva"]
+    MODEL["Doménové objekty a enumy"]
+    SERVICES["Service Layer<br/>Auth, Competitor, Competition,<br/>Registration, Round, Solve, Result"]
+    SECURITY["CurrentUserContext<br/>role a oprávnění"]
+  end
+
+  subgraph DATA["Datová vrstva"]
+    FACADE["GlobalConnector<br/>Facade"]
+    CONN["IDataConnection<br/>Abstract Factory"]
+    DAO["I*Dao<br/>rozhraní"]
+    SQLDAO["*SqlDao"]
+    CSVDAO["*CsvDao"]
+    MAPPER["*Mapper + *Entity"]
+    UOW["Unit of Work<br/>SqlUnitOfWork / TextUnitOfWork"]
+    IM["IdentityMap"]
+    STORAGE["Storage / CsvStorage<br/>schéma a seed"]
+    CSVCORE["CsvStore, CsvTable<br/>CsvDataContext"]
+  end
+
+  H2[("H2 databáze")]
+  FILES[("CSV soubory<br/>data/*.csv")]
+
+  APP --> FACADE
+  APP --> CONN
+  APP --> STORAGE
+  FXML --> CTRL
+  CTRL --> SERVICES
+  SERVICES --> SECURITY
+  SERVICES --> MODEL
+  SERVICES --> DAO
+  FACADE --> SERVICES
+  FACADE --> DAO
+
+  CONN --> SQLDAO
+  CONN --> CSVDAO
+  SQLDAO -.->|implementuje| DAO
+  CSVDAO -.->|implementuje| DAO
+
+  SQLDAO --> MAPPER
+  CSVDAO --> MAPPER
+  CSVDAO --> CSVCORE
+  SQLDAO --> H2
+  CSVCORE --> FILES
+  STORAGE --> H2
+  STORAGE --> FILES
+
+  UOW --> CONN
+  UOW --> IM
+  SQLDAO --> IM
+  CSVDAO --> IM

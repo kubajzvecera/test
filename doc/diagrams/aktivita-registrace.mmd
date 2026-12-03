@@ -1,0 +1,14 @@
+flowchart TD
+  Start((Start)) --> Select[Výběr soutěže a soutěžícího]
+  Select --> Duplicate{Existuje aktivní registrace?}
+  Duplicate -- ano --> DuplicateError[Chyba: duplicitní registrace]
+  DuplicateError --> End((Konec))
+  Duplicate -- ne / zrušená --> Capacity{Je v soutěži volná kapacita?}
+  Capacity -- ne --> CapacityError[Chyba: soutěž je plná]
+  CapacityError --> End
+  Capacity -- ano --> Create[Vytvoření nebo reaktivace registrace PENDING]
+  Create --> Show[Zobrazení registrace v seznamu]
+  Show --> Pay{Potvrdil administrátor platbu?}
+  Pay -- ne --> End
+  Pay -- ano --> Confirm[Nastavení CONFIRMED a paid = true]
+  Confirm --> End

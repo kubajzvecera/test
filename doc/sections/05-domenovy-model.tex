@@ -1,0 +1,83 @@
+\section{Návrh doménového modelu}
+
+Doménový model vychází z prvního modelu v sekci \ref{fig:domena-prvni-model}.
+Následující sekce nejprve ukazuje finální statický model a poté sekvence,
+které ukazují, jak jednotlivé vrstvy spolupracují u klíčových use case.
+Každý controller pouze načítá vstupy, volá službu a obnovuje zobrazení;
+business pravidla jsou ve službách a perzistence v DAO.
+
+\subsection{Finální statický model}
+
+\diagram{domenovy-model-final}{1.0}{Finální statický diagram tříd}
+
+Model tvoří devět doménových entit a čtyři enumy. Vztahy odpovídají
+datovému modelu i omezením v databázi:
+\begin{itemize}
+  \item organizátor pořádá více soutěží,
+  \item soutěž přijímá registrace a má kola pro jednotlivé kategorie,
+  \item kolo eviduje pokusy a vypočtené výsledky soutěžících,
+  \item uživatel může být volitelně navázán na soutěžícího.
+\end{itemize}
+
+Unikátní jsou dvojice (soutěž, soutěžící) u registrace, trojice
+(kolo, soutěžící, číslo pokusu) u pokusu a dvojice (kolo, soutěžící)
+u výsledku. Pořadí výsledku se dopočítává z průměru a nejlepšího času.
+
+\subsection{Přihlášení a odhlášení}
+
+\diagram{sekvence-prihlaseni}{0.95}{Sekvenční diagram -- přihlášení a odhlášení}
+
+\texttt{AuthService} ověří uživatele přes \texttt{IUserDao} a uloží ho do
+\texttt{CurrentUserContext}. Controller poté překreslí stav a oznámí změnu
+ostatním záložkám přes callback (Observer). Statický kontext je vědomé
+zjednodušení pro single-user desktop aplikaci.
+
+\subsection{Registrace soutěžícího}
+
+\diagram{sekvence-registrace}{0.95}{Sekvenční diagram -- registrace a potvrzení platby}
+
+Služba kontroluje duplicitu dvojice (soutěž, soutěžící) a kapacitu. Zrušenou
+registraci lze znovu aktivovat, aby zůstala zachována unikátní dvojice.
+Potvrzení platby přepne stav na \texttt{CONFIRMED} a příznak \texttt{paid}.
+
+\subsection{Zadání pokusu}
+
+\diagram{sekvence-pokus}{0.95}{Sekvenční diagram -- zadání pokusu v kole}
+
+\texttt{SolveService} ověřuje kladný čas, limit kola a duplicitu pokusu.
+Čas se v UI zadává v sekundách a do domény se převádí na milisekundy.
+Penalizace \texttt{PLUS\_TWO} přičte 2000~ms, \texttt{DNF} se do průměru
+nezapočítává.
+
+\subsection{Výpočet výsledků a pořadí}
+
+\diagram{sekvence-vysledky}{0.95}{Sekvenční diagram -- výpočet výsledků a pořadí}
+
+\texttt{ResultService} seskupí pokusy podle soutěžících, spočítá nejlepší čas
+a průměr (trimmed mean pro avg5, průměr tří platných pokusů pro mo3),
+seřadí výsledky a uloží je jako samostatné entity s pořadím.
+
+\subsection{Použité vzory}
+
+\begin{description}
+  \item[Singleton] \texttt{Database} drží jedno připojení k H2.
+  \item[Abstract Factory] \texttt{IDataConnection} s implementacemi
+        \texttt{SQLConnector} a \texttt{TextConnector} vytváří rodiny DAO.
+  \item[Factory Method] \texttt{IUnitOfWorkFactory} rozhoduje o typu
+        Unit of Work.
+  \item[Facade] \texttt{GlobalConnector} skrývá vytváření DAO a služeb
+        před prezentační vrstvou.
+  \item[Strategy] Volba úložiště SQL/CSV přes \texttt{storage.type}.
+  \item[Observer] Callback z \texttt{LoginController} a posluchače JavaFX
+        aktualizují ostatní záložky.
+  \item[MVC] FXML pohled, controller a doménový model.
+  \item[Unit of Work] \texttt{SqlUnitOfWork} a \texttt{TextUnitOfWork}
+        sdružují změny a řeší commit/rollback.
+  \item[Identity Map] \texttt{IdentityMap} zabraňuje duplicitním instancím
+        entit v rámci Unit of Work.
+  \item[Data Mapper] \texttt{*Mapper} převádí doménové objekty na
+        \texttt{*Entity} a zpět.
+  \item[DAO] Rozhraní \texttt{I*Dao} oddělují služby od SQL/CSV.
+  \item[Service Layer] Třídy v \texttt{domain/service} obsahují business
+        pravidla a transakční hranice.
+\end{description}

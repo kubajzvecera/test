@@ -1,0 +1,14 @@
+flowchart TD
+  Start((Start)) --> Select[Výběr soutěže a kola]
+  Select --> Load[Načtení všech pokusů kola]
+  Load --> Group[Seskupení pokusů podle soutěžících]
+  Group --> Loop[Pro každého soutěžícího]
+  Loop --> Best[Určení nejlepšího platného času]
+  Best --> Format{Formát kategorie}
+  Format -- mo3 --> Mo3[Průměr tří platných pokusů, jinak DNF]
+  Format -- avg5 --> Avg5[Trimmed mean;<br/>u jednoho DNF se odebere best a DNF]
+  Mo3 --> Sort[Seřazení podle průměru,<br/>při shodě podle nejlepšího času]
+  Avg5 --> Sort
+  Sort --> Save[Uložení Result s pořadím]
+  Save --> Show[Zobrazení tabulky výsledků]
+  Show --> End((Konec))

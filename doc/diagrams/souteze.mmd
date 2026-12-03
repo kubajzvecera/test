@@ -1,0 +1,31 @@
+flowchart LR
+  Admin["👑 Administrátor"]
+
+  subgraph M1["Správa soutěžících"]
+    UC03([03 Vytvoření soutěžícího])
+    UC04([04 Úprava soutěžícího])
+    UC05([05 Výpis soutěžících])
+  end
+
+  subgraph M2["Správa soutěží"]
+    UC06([06 Vytvoření soutěže])
+    UC07([07 Úprava soutěže])
+    UC08([08 Výpis soutěží])
+  end
+
+  subgraph M3["Číselníky"]
+    UC18([18 Správa kategorií])
+    UC19([19 Správa organizátorů])
+  end
+
+  Admin --> UC03
+  Admin --> UC04
+  Admin --> UC05
+  Admin --> UC06
+  Admin --> UC07
+  Admin --> UC08
+  Admin --> UC18
+  Admin --> UC19
+
+  UC06 -. "vybírá organizátora" .-> UC19
+  UC07 -. "upravuje kategorie" .-> UC18

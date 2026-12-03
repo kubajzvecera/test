@@ -1,0 +1,144 @@
+\section{Skica uživatelského rozhraní}
+
+Aplikace používá jedno okno s panelem záložek. Záložky jsou na sobě nezávislé,
+ale sdílejí přihlášeného uživatele a datové služby. Po přihlášení nebo
+odhlášení se obsah záložek překreslí; při přepnutí záložky se data znovu
+načtou, aby se projevily změny z jiné části aplikace.
+
+\subsection{Role a viditelnost}
+
+\begin{itemize}
+  \item \textbf{ADMIN} vidí editační formuláře ve všech záložkách, může
+        zakládat soutěže a soutěžící, registrovat je, potvrzovat platby,
+        zadávat pokusy a počítat výsledky.
+  \item \textbf{COMPETITOR} vidí seznam soutěží, může se registrovat,
+        zrušit vlastní registraci a prohlížet vlastní registrace, pokusy
+        a výsledky. Editační formuláře se mu nezobrazují.
+  \item Nepřihlášený uživatel vidí pouze přihlašovací formulář a veřejné
+        seznamy; tlačítko registrace je neaktivní.
+\end{itemize}
+
+\subsection{Přihlášení}
+
+\begin{verbatim}
++--------------------------------------------------------------+
+| [Přihlášení] [Soutěže] [Registrace] [Výsledky] [Soutěžící]    |
++--------------------------------------------------------------+
+| Přihlášení uživatele                                         |
+| Ukázkové účty: admin/admin, jan/jan, petra/petra, tomas/tomas |
+|                                                              |
+| Uživatelské jméno: [__________________________]              |
+| Heslo:             [__________________________]              |
+|                                                              |
+| [Přihlásit se]                                               |
+|                                                              |
+| (po přihlášení) Aktuálně přihlášený uživatel                 |
+| Uživatel: admin      Role: ADMIN                             |
+| Soutěžící: Žádný (systémový účet)                             |
+| [Odhlásit se]                                                |
++--------------------------------------------------------------+
+\end{verbatim}
+
+\subsection{Soutěže}
+
+\begin{verbatim}
++--------------------------------------------------------------+
+| Soutěže                                                      |
+| Vyberte soutěž v tabulce a upravte ji, nebo vytvořte novou.  |
++--------------------------------------------------------------+
+| Název             | Město   | Datum      | Kap. | Organizátor |
+| Praha Open 2026   | Praha   | 2026-03-14 |  40  | ČSA         |
+| Brno Cube Day     | Brno    | 2026-04-18 |  30  | Brno Cube   |
++--------------------------------------------------------------+
+| Nová / upravovaná soutěž (jen ADMIN)                        |
+| Název:        [__________________________]                   |
+| Město:        [__________________________]                   |
+| Datum:        [2026-06-13]                                   |
+| Kapacita:     [60]                                           |
+| Organizátor:  [Czech Speedcubing Association        v]      |
+| [Uložit] [Nový záznam]                                       |
++--------------------------------------------------------------+
+\end{verbatim}
+
+\subsection{Registrace}
+
+\begin{verbatim}
++--------------------------------------------------------------+
+| Registrace na soutěž                                         |
+| Soutěž: [Praha Open 2026                              v]      |
+|                                                              |
+| Soutěžící (jen ADMIN): [Jan Novák                     v]     |
+| [Registrovat] [Potvrdit platbu] [Zrušit registraci]          |
+|                                                              |
+| Soutěž: Praha Open 2026 (kapacita 40)                        |
++--------------------------------------------------------------+
+| Soutěžící        | Datum registrace    | Stav       | Zapl.  |
+| Jan Novák        | 2026-02-01 10:15    | Potvrzeno  | Ano    |
+| Petra Svobodová  | 2026-02-02 09:40    | Čeká       | Ne     |
++--------------------------------------------------------------+
+\end{verbatim}
+
+\subsection{Výsledky}
+
+\begin{verbatim}
++--------------------------------------------------------------+
+| Výsledky a pořadí                                            |
+| Soutěž: [Praha Open 2026     v]  Kolo: [3x3x3 - 1. kolo v]  |
++--------------------------------------------------------------+
+| Nové kolo (jen ADMIN)                                        |
+| Kategorie: [3x3x3 (avg5)   v]  Typ kola: [1. kolo      v]    |
+| Limit (s): [60]                Postupujících: [8]            |
+| [Vytvořit kolo]                                              |
++--------------------------------------------------------------+
+| Zápis pokusu (jen ADMIN)                                     |
+| Soutěžící: [Jan Novák      v]  Pokus: [1]                    |
+| Čas (s):   [12.34]             Penalizace: [Bez pen. v]      |
+| [Uložit pokus] [Vypočítat výsledky]                          |
++--------------------------------------------------------------+
+| Zadané pokusy                    | Výsledky a pořadí          |
+| Soutěžící | P. | Čas | Fin. | P. | Pořadí   | Soutěžící | Avg | Best|
+| Jan Novák | 1  | 12.3| 12.3 | -  | 1. z 3   | Jan Novák |12.30|11.89|
+| Jan Novák | 2  | 11.9| 11.9 | -  | 2. z 3   | Petra ... |14.47|13.20|
++--------------------------------------------------------------+
+\end{verbatim}
+
+\subsection{Soutěžící}
+
+\begin{verbatim}
++--------------------------------------------------------------+
+| Soutěžící                                                    |
+| WCA ID je volitelné, ale musí být unikátní.                  |
++--------------------------------------------------------------+
+| WCA ID      | Jméno a příjmení | Národnost | Narození        |
+| 2019NOVA01  | Jan Novák        | CZ        | 2001-05-12      |
+| 2018SVOB02  | Petra Svobodová  | CZ        | 2003-08-21      |
++--------------------------------------------------------------+
+| Nový / upravovaný soutěžící (jen ADMIN)                     |
+| WCA ID: [2019NOVA01]   Jméno:    [Jan]                       |
+| Příjmení: [Novák]      Národnost:[CZ]                        |
+| Narození: [2001-05-12]                                       |
+| [Uložit] [Nový záznam]                                       |
++--------------------------------------------------------------+
+\end{verbatim}
+
+\subsection{Chování a vazby}
+
+\begin{itemize}
+  \item Formuláře jsou svázané s výběrem v tabulce. Výběr řádku naplní
+        formulář, tlačítko \uv{Nový záznam} výběr zruší.
+  \item Registrace se vždy vztahuje k vybrané soutěži; při změně soutěže
+        se obnoví tabulka registrací.
+  \item Záložka Výsledky načítá kola podle vybrané soutěže a po výběru
+        kola zobrazí pokusy a uložené výsledky.
+  \item Závodník vidí jen vlastní pokusy a vlastní řádek výsledku. Pořadí
+        se ale nepočítá z filtrovaného seznamu: sloupec Pořadí i souhrn
+        nad tabulkou zobrazují reálné umístění z celého kola
+        (např. \uv{2. z 5}).
+  \item ADMIN může ve stejné záložce založit nové kolo (kategorie, typ,
+        limit a počet postupujících), takže nová soutěž nevyžaduje zásah
+        do databáze.
+  \item Tlačítko \uv{Vypočítat výsledky} znovu přepočítá průměry, pořadí
+        a uloží výsledky přes \texttt{ResultService}.
+  \item Chybové stavy (duplicita, plná kapacita, neplatný čas, chybějící
+        oprávnění) se zobrazují v textovém poli pod formulářem.
+\end{itemize}

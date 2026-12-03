@@ -1,0 +1,11 @@
+flowchart TD
+  Start((Start)) --> Form[Vyplnění názvu, města, data, kapacity a organizátora]
+  Form --> Valid{Jsou povinné údaje platné<br/>a kapacita kladná?}
+  Valid -- ne --> ValidationError[Chyba validace]
+  ValidationError --> Form
+  Valid -- ano --> Organizer{Je vybraný existující organizátor?}
+  Organizer -- ne --> OrganizerError[Chyba: chybí organizátor]
+  OrganizerError --> Form
+  Organizer -- ano --> Save[Uložení soutěže]
+  Save --> List[Zobrazení soutěže v seznamu]
+  List --> End((Konec))

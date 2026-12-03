@@ -1,0 +1,240 @@
+\section{Funkční specifikace}
+
+\subsection{Seznam procesů}
+
+\subsubsection*{Účty a přístup}
+\begin{itemize}
+  \item 01 -- Přihlášení uživatele
+  \item 02 -- Odhlášení uživatele
+\end{itemize}
+
+\subsubsection*{Správa soutěžících}
+\begin{itemize}
+  \item 03 -- Vytvoření soutěžícího
+  \item 04 -- Úprava soutěžícího
+  \item 05 -- Výpis soutěžících
+\end{itemize}
+
+\subsubsection*{Správa soutěží}
+\begin{itemize}
+  \item 06 -- Vytvoření soutěže
+  \item 07 -- Úprava soutěže
+  \item 08 -- Výpis soutěží
+\end{itemize}
+
+\subsubsection*{Registrace}
+\begin{itemize}
+  \item 09 -- Registrace soutěžícího na soutěž
+  \item 10 -- Potvrzení a zaplacení registrace
+  \item 11 -- Zrušení registrace
+  \item 12 -- Výpis registrací
+\end{itemize}
+
+\subsubsection*{Kola a časy}
+\begin{itemize}
+  \item 13 -- Vytvoření kola
+  \item 14 -- Zápis pokusu (solve)
+  \item 15 -- Úprava nebo smazání pokusu
+\end{itemize}
+
+\subsubsection*{Výsledky}
+\begin{itemize}
+  \item 16 -- Výpočet výsledků kola
+  \item 17 -- Zobrazení výsledků a pořadí
+\end{itemize}
+
+\subsubsection*{Číselníky}
+\begin{itemize}
+  \item 18 -- Správa kategorií
+  \item 19 -- Správa organizátorů
+\end{itemize}
+
+\subsection{Use case model}
+
+\diagram{ucty}{0.75}{Use case diagram -- účty a přístup}
+
+\diagram{souteze}{0.85}{Use case diagram -- soutěžící, soutěže a číselníky}
+
+\diagram{registrace}{0.80}{Use case diagram -- registrace}
+
+\diagram{vysledky}{0.80}{Use case diagram -- kola a výsledky}
+
+\subsection{UC01 -- Přihlášení uživatele}
+\begin{itemize}
+  \item \textbf{Aktéři:} Administrátor, Soutěžící.
+  \item \textbf{Předpoklady:} Uživatel má vytvořený účet.
+  \item \textbf{Hlavní tok:}
+    \begin{enumerate}
+      \item Uživatel zadá uživatelské jméno a heslo.
+      \item Systém ověří, že jsou údaje vyplněné.
+      \item Systém vyhledá uživatele a porovná heslo.
+      \item Systém nastaví aktuálního uživatele a jeho roli.
+      \item Systém zobrazí obrazovky dostupné pro danou roli.
+    \end{enumerate}
+  \item \textbf{Alternativní toky:}
+    \begin{itemize}
+      \item Prázdné jméno nebo heslo $\rightarrow$ chyba a výzva k doplnění.
+      \item Neexistující uživatel nebo špatné heslo $\rightarrow$ chyba přihlášení.
+    \end{itemize}
+  \item \textbf{Výstup:} Přihlášený uživatel v kontextu aplikace.
+\end{itemize}
+
+\subsection{UC02 -- Odhlášení uživatele}
+\begin{itemize}
+  \item \textbf{Aktéři:} Administrátor, Soutěžící.
+  \item \textbf{Hlavní tok:}
+    \begin{enumerate}
+      \item Uživatel zvolí odhlášení.
+      \item Systém vymaže aktuálního uživatele z kontextu.
+      \item Systém přepne rozhraní do nepřihlášeného stavu.
+    \end{enumerate}
+  \item \textbf{Výstup:} Uživatel je odhlášen, data zůstávají uložená.
+\end{itemize}
+
+\subsection{UC06 -- Vytvoření soutěže}
+\begin{itemize}
+  \item \textbf{Aktér:} Administrátor.
+  \item \textbf{Předpoklady:} Existuje alespoň jeden organizátor.
+  \item \textbf{Hlavní tok:}
+    \begin{enumerate}
+      \item Administrátor zadá název, město, datum, kapacitu a organizátora.
+      \item Systém zvaliduje povinné údaje a kladnou kapacitu.
+      \item Systém založí soutěž a přiřadí organizátora.
+      \item Systém zobrazí soutěž v seznamu.
+    \end{enumerate}
+  \item \textbf{Alternativní toky:}
+    \begin{itemize}
+      \item Neplatná kapacita nebo datum $\rightarrow$ chyba validace.
+      \item Neexistující organizátor $\rightarrow$ chyba a nabídka správy organizátorů.
+    \end{itemize}
+  \item \textbf{Výstup:} Nová soutěž připravená pro registrace a kola.
+\end{itemize}
+
+\subsection{UC09 -- Registrace soutěžícího na soutěž}
+\begin{itemize}
+  \item \textbf{Aktéři:} Soutěžící (nebo administrátor za soutěžícího).
+  \item \textbf{Předpoklady:} Soutěž i soutěžící existují, soutěž je otevřená.
+  \item \textbf{Hlavní tok:}
+    \begin{enumerate}
+      \item Uživatel vybere soutěž a soutěžícího.
+      \item Systém ověří, že soutěžící není na soutěž již registrován.
+      \item Systém ověří, že počet aktivních registrací nepřekročí kapacitu.
+      \item Systém založí registraci se stavem \texttt{PENDING}.
+      \item Systém zobrazí registraci v seznamu.
+    \end{enumerate}
+  \item \textbf{Alternativní toky:}
+    \begin{itemize}
+      \item Duplicitní registrace $\rightarrow$ chyba, registrace nevznikne.
+      \item Plná kapacita $\rightarrow$ chyba, registrace nevznikne.
+    \end{itemize}
+  \item \textbf{Výstup:} Registrace ve stavu \texttt{PENDING}.
+\end{itemize}
+
+\subsection{UC10 -- Potvrzení a zaplacení registrace}
+\begin{itemize}
+  \item \textbf{Aktér:} Administrátor.
+  \item \textbf{Předpoklady:} Existuje registrace ve stavu \texttt{PENDING}.
+  \item \textbf{Hlavní tok:}
+    \begin{enumerate}
+      \item Administrátor označí registraci jako zaplacenou.
+      \item Systém nastaví příznak \texttt{paid} a stav \texttt{CONFIRMED}.
+      \item Systém zobrazí potvrzení v seznamu registrací.
+    \end{enumerate}
+  \item \textbf{Alternativní tok:} Registrace je již zrušená $\rightarrow$ potvrzení není možné.
+  \item \textbf{Výstup:} Potvrzená a zaplacená registrace.
+\end{itemize}
+
+\subsection{UC14 -- Zápis pokusu (solve)}
+\begin{itemize}
+  \item \textbf{Aktér:} Administrátor.
+  \item \textbf{Předpoklady:} Existuje kolo a soutěžící s potvrzenou registrací.
+  \item \textbf{Hlavní tok:}
+    \begin{enumerate}
+      \item Administrátor vybere kolo, soutěžícího a číslo pokusu.
+      \item Zadá čas v sekundách a případnou penalizaci; UI jej převede
+            na milisekundy.
+      \item Systém ověří, že čas je kladný a nepřekračuje limit kola.
+      \item Systém ověří, že pokus s daným číslem ještě neexistuje.
+      \item Systém uloží pokus.
+    \end{enumerate}
+  \item \textbf{Alternativní toky:}
+    \begin{itemize}
+      \item Neplatný čas nebo překročený limit $\rightarrow$ chyba.
+      \item Duplicitní číslo pokusu $\rightarrow$ chyba.
+      \item Penalizace \texttt{DNF} $\rightarrow$ pokus se uloží jako neplatný.
+    \end{itemize}
+  \item \textbf{Výstup:} Uložený pokus v kole.
+\end{itemize}
+
+\subsection{UC16 -- Výpočet výsledků kola}
+\begin{itemize}
+  \item \textbf{Aktér:} Administrátor.
+  \item \textbf{Předpoklady:} Kolo má uložené pokusy.
+  \item \textbf{Hlavní tok:}
+    \begin{enumerate}
+      \item Administrátor spustí výpočet výsledků pro kolo.
+      \item Systém seskupí pokusy podle soutěžícího.
+      \item Pro každého soutěžícího spočítá nejlepší platný čas a průměr.
+      \item Při penalizaci \texttt{PLUS_TWO} přičte 2000 ms.
+      \item Pokusy \texttt{DNF} vyloučí z průměru podle zvolené politiky.
+      \item Systém seřadí soutěžící podle průměru, při shodě podle nejlepšího času.
+      \item Systém uloží výsledky a pořadí.
+    \end{enumerate}
+  \item \textbf{Výstup:} Výsledky kola s pořadím a postupujícími.
+\end{itemize}
+
+\subsection{UC17 -- Zobrazení výsledků a pořadí}
+\begin{itemize}
+  \item \textbf{Aktéři:} Administrátor, Soutěžící.
+  \item \textbf{Hlavní tok:}
+    \begin{enumerate}
+      \item Uživatel vybere soutěž a kolo.
+      \item Systém načte výsledky a seřadí je podle pořadí.
+      \item Administrátor vidí všechny výsledky, soutěžící pouze své.
+      \item Soutěžící i u filtrovaného seznamu vidí reálné pořadí
+            z celého kola ve formátu ,,X. z N``.
+    \end{enumerate}
+  \item \textbf{Výstup:} Tabulka výsledků a pořadí.
+\end{itemize}
+
+\subsection{Diagramy aktivit}
+
+Následující diagramy rozpracovávají hlavní toky vybraných use case.
+Každý diagram respektuje validace a rozhodovací body implementované
+ve službách.
+
+\diagram{aktivita-prihlaseni}{0.70}{Diagram aktivit -- přihlášení uživatele}
+
+\diagram{aktivita-soutez}{0.70}{Diagram aktivit -- vytvoření soutěže}
+
+\diagram{aktivita-registrace}{0.70}{Diagram aktivit -- registrace a potvrzení platby}
+
+\diagram{aktivita-zapis-pokusu}{0.70}{Diagram aktivit -- zápis pokusu}
+
+\diagram{aktivita-vysledky}{0.70}{Diagram aktivit -- výpočet výsledků a pořadí}
+
+\subsection{Mapování implementovaných use case}
+\begin{itemize}
+  \item UC01 a UC02 -- přihlášení, odhlášení a řízení přístupu podle role.
+  \item UC03--UC05 -- výpis, vytvoření a úprava soutěžících.
+  \item UC06--UC08 -- výpis, vytvoření a úprava soutěží.
+  \item UC09--UC12 -- registrace, potvrzení platby, zrušení a výpis.
+  \item UC13 a UC14 -- vytvoření kola a zápis pokusu; UC15 je částečně
+        pokryté úpravou existujícího pokusu, mazání není součástí UI.
+  \item UC16 a UC17 -- výpočet výsledků, pořadí a jeho zobrazení.
+  \item UC18 a UC19 -- kategorie a organizátoři jsou dostupní ze seed dat
+        a používají se při zakládání soutěže a kola; samostatná obrazovka
+        pro jejich správu není součástí demonstračního UI.
+\end{itemize}
+
+\subsection{Doménová pravidla}
+\begin{itemize}
+  \item Kapacita soutěže se počítá z aktivních registrací (stav není \texttt{CANCELLED}).
+  \item Registrace je unikátní pro dvojici (soutěž, soutěžící).
+  \item Pokus je unikátní pro trojici (kolo, soutěžící, číslo pokusu).
+  \item Výsledek je unikátní pro dvojici (kolo, soutěžící).
+  \item Čas pokusu musí být větší než 0 a nesmí překročit limit kola.
+  \item Penalizace \texttt{PLUS_TWO} přičítá 2000 ms, \texttt{DNF} je neplatný pokus.
+  \item Pořadí se určuje podle průměru, při shodě podle nejlepšího času.
+  \item Postupující jsou první \texttt{numAdvancing} soutěžící v kole.
+\end{itemize}

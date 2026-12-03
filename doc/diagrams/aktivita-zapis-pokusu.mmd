@@ -1,0 +1,15 @@
+flowchart TD
+  Start((Start)) --> Select[Výběr kola, soutěžícího a čísla pokusu]
+  Select --> Input[Zadání času a penalizace]
+  Input --> Positive{Je čas kladný?}
+  Positive -- ne --> TimeError[Chyba: neplatný čas]
+  TimeError --> Input
+  Positive -- ano --> Limit{Nepřekračuje čas limit kola?}
+  Limit -- ne --> LimitError[Chyba: překročen limit kola]
+  LimitError --> Input
+  Limit -- ano --> Duplicate{Existuje stejný pokus?}
+  Duplicate -- ano --> DuplicateError[Chyba: duplicitní pokus]
+  DuplicateError --> Input
+  Duplicate -- ne --> Save[Uložení pokusu včetně penalizace]
+  Save --> Show[Obnovení tabulky pokusů]
+  Show --> End((Konec))

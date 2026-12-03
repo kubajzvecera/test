@@ -1,0 +1,31 @@
+sequenceDiagram
+    actor U as Uživatel (ADMIN)
+    participant C as ResultsController
+    participant R as ResultService
+    participant S as ISolveDao
+    participant D as IResultDao
+
+    U->>C: klikne Vypočítat výsledky
+    C->>R: computeForRound(round)
+    R->>S: findByRoundId(roundId)
+    S-->>R: všechny pokusy kola
+
+    loop za každého soutěžícího
+        R->>R: best = nejlepší platný čas
+        R->>R: average = trimmed mean (avg5 / mo3)
+        alt formát mo3 a méně než 3 platné pokusy
+            R->>R: average = null (DNF)
+        else avg5 s jedním DNF
+            R->>R: odebere nejlepší čas a DNF
+        end
+    end
+
+    R->>R: seřadí podle average, při shodě podle best
+    R->>D: deleteByRoundId(roundId)
+    loop za každý výsledek
+        R->>D: save(Result(rank, average, best))
+        D-->>R: uloženo
+    end
+    R-->>C: List<Result>
+    C->>C: refreshRoundData()
+    C-->>U: tabulka pořadí s průměrem a nejlepším časem

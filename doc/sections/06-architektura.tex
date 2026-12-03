@@ -1,0 +1,87 @@
+\section{Popis architektury}
+
+Architektura je vrstvená; závislosti směřují z prezentační vrstvy přes
+doménovou až do datové. Doménová vrstva nezná konkrétní SQL ani CSV,
+pracuje pouze s rozhraními DAO.
+
+\begin{enumerate}
+  \item \textbf{Prezentační vrstva} (\texttt{presentation}) -- FXML soubory,
+        controllery a propojení se službami. Neobsahuje SQL ani business
+        pravidla; pouze validuje vstupy z formulářů a zobrazuje chyby.
+  \item \textbf{Doménová vrstva} (\texttt{domain}) -- doménové objekty,
+        služby s business logikou, autentizace a mapování. Úložiště zná jen
+        přes rozhraní DAO.
+  \item \textbf{Datová vrstva} (\texttt{data}) -- SQL a CSV DAO, mappery,
+        Entity, Identity Map a Unit of Work s továrnami.
+\end{enumerate}
+
+\subsection{Diagram komponent}
+
+\diagram{komponenty}{0.95}{Diagram komponent -- vrstvy a výměnné úložiště}
+
+Prezentační vrstva závisí na službách, služby na rozhraních DAO a konkrétní
+úložiště se vybírá až v datové vrstvě. \texttt{GlobalConnector} vystupuje
+jako Facade pro vytváření DAO a služeb, \texttt{IDataConnection} jako
+Abstract Factory pro rodiny SQL/CSV DAO. Unit of Work sdílí
+\texttt{IdentityMap} a zapouzdřuje commit nebo rollback.
+
+\subsection{Napojení obrazovek}
+
+\begin{itemize}
+  \item \texttt{LoginController} -- \texttt{AuthService}.
+  \item \texttt{CompetitionsController} -- \texttt{CompetitionService},
+        \texttt{OrganizerService}, \texttt{AuthService}.
+  \item \texttt{RegistrationsController} -- \texttt{RegistrationService},
+        \texttt{CompetitionService}, \texttt{CompetitorService},
+        \texttt{AuthService}.
+  \item \texttt{ResultsController} -- \texttt{CompetitionService},
+        \texttt{RoundService}, \texttt{SolveService}, \texttt{ResultService},
+        \texttt{RegistrationService}, \texttt{CompetitorService},
+        \texttt{CategoryService}, \texttt{AuthService}.
+  \item \texttt{CompetitorsController} -- \texttt{CompetitorService},
+        \texttt{AuthService}.
+\end{itemize}
+
+Controller dostává služby setterovou injekcí přes metodu \texttt{setServices}
+(Dependency Injection); služby samotné dostávají DAO konstruktorem.
+Díky tomu lze vyměnit SQL úložiště za CSV bez zásahu do UI.
+
+\subsection{Tok změny úložiště}
+
+Prezentační vrstva nikdy nevolá DAO přímo. Cesta je vždy:
+\texttt{Controller} $\rightarrow$ \texttt{Service} $\rightarrow$
+\texttt{I*Dao} $\rightarrow$ \texttt{SQL/CSV implementace}.
+Volba úložiště se provádí v \texttt{HelloApplication} podle
+\texttt{storage.type} a vytvořením odpovídajícího \texttt{IDataConnection}.
+
+\begin{itemize}
+  \item \texttt{storage.type=sql} -- \texttt{SQLConnector} nad H2;
+        inicializaci schématu, migraci staré šablony a seed dat řeší
+        \texttt{Storage}.
+  \item \texttt{storage.type=csv} -- \texttt{TextConnector} nad adresářem
+        z \texttt{csv.dir}; soubory a seed dat řeší \texttt{CsvStorage}.
+\end{itemize}
+
+\subsection{CSV úložiště}
+
+CSV varianta používá jeden soubor na entitu:
+\texttt{organizer.csv}, \texttt{competitor.csv}, \texttt{category.csv},
+\texttt{competition.csv}, \texttt{registration.csv}, \texttt{round.csv},
+\texttt{solve.csv}, \texttt{result.csv} a \texttt{user.csv}.
+Soubory mají hlavičku a jsou uložené v adresáři z konfigurace
+\texttt{csv.dir} (výchozí \texttt{data}).
+
+\begin{itemize}
+  \item \texttt{CsvStore} drží načtené tabulky v paměti a sdílí je mezi
+        všemi CSV DAO přes \texttt{CsvDataContext}.
+  \item V přímém režimu se změna zapíše hned; v bufferovaném režimu
+        \texttt{TextUnitOfWork} zapisuje až při \texttt{commit()}.
+        \texttt{rollback()} buffer zahodí a znovu načte soubory.
+  \item CSV DAO předávají načtené objekty do společné \texttt{IdentityMap},
+        takže v rámci Unit of Work vrací stejnou instanci.
+  \item \texttt{CsvStorage} naplní pouze prázdné tabulky stejnými daty jako
+        SQL varianta; seed data jsou společná ve třídě \texttt{SeedData}.
+\end{itemize}
+
+Datová vrstva je tak plně vyměnitelná bez změny služeb, controllerů nebo
+FXML. Diagram komponent je na obrázku \ref{fig:komponenty}.

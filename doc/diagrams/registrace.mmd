@@ -1,0 +1,19 @@
+flowchart LR
+  Competitor["👤 Soutěžící"]
+  Admin["👑 Administrátor"]
+
+  subgraph M["Modul: Registrace"]
+    UC09([09 Registrace na soutěž])
+    UC10([10 Potvrzení a zaplacení])
+    UC11([11 Zrušení registrace])
+    UC12([12 Výpis registrací])
+  end
+
+  Competitor --> UC09
+  Competitor --> UC11
+  Competitor --> UC12
+  Admin --> UC10
+  Admin --> UC11
+  Admin --> UC12
+
+  UC10 -. "rozšiřuje" .-> UC09

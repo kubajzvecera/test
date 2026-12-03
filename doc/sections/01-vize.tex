@@ -1,0 +1,62 @@
+\section{Vize}
+
+\subsection{Úvod}
+\textbf{Rozsah projektu:} Cílem projektu je vytvořit desktopovou aplikaci pro
+organizaci speedcubingových soutěží. Systém pokrývá evidenci soutěžících,
+soutěží, registrací, kol a zaznamenávání časů včetně výpočtu výsledků a
+pořadí. Mimo rozsah projektu jsou platební brána, online přenosy, napojení
+na WCA a mobilní aplikace.
+
+Aktéři systému jsou dva:
+\begin{itemize}
+  \item \textbf{Administrátor / organizátor} -- spravuje soutěžící, soutěže,
+        registrace, kola a výsledky.
+  \item \textbf{Soutěžící} -- registruje se na soutěže a prohlíží si své
+        registrace a výsledky.
+\end{itemize}
+
+\subsection{Popis problému a obchodní příležitost}
+Organizace speedcubingové soutěže obvykle vyžaduje evidenci přihlášených
+soutěžících, kontrolu kapacity, rozdělení do kategorií a kol, zápis časů z
+jednotlivých pokusů a ruční výpočet průměrů a pořadí. Bez podpory vznikají
+chyby při přepisování časů, duplicitní registrace a nepřehledné tabulky.
+
+Aplikace soustředí všechny tyto kroky na jedno místo. Organizátorovi šetří
+čas a soutěžícímu dává přehled o tom, na co je přihlášen a jakých výsledků
+dosáhl.
+
+\subsection{Zainteresované strany a uživatelé}
+\begin{itemize}
+  \item \textbf{Organizátor} -- zakládá soutěž, určuje kapacitu a kategorie,
+        potvrzuje registrace a zadává časy.
+  \item \textbf{Soutěžící} -- podává registraci, sleduje její stav a své
+        výsledky.
+  \item \textbf{Provozovatel aplikace} -- zajišťuje běh aplikace a úložiště
+        dat (H2 nebo CSV).
+\end{itemize}
+
+\subsection{Přehled produktu}
+Desktopová aplikace v jazyce Java s uživatelským rozhraním JavaFX. Data jsou
+ukládána dvěma způsoby: do relační databáze H2 nebo do textových CSV souborů.
+Oba způsoby jsou funkční a přepínají se konfigurací. Aplikace nevyžaduje
+server ani připojení k internetu.
+
+\subsection{Klíčové funkce systému}
+\begin{itemize}
+  \item přihlášení a odhlášení uživatele s rozlišením role,
+  \item správa soutěžících a jejich údajů,
+  \item správa soutěží, organizátorů a kategorií,
+  \item registrace soutěžícího na soutěž s kontrolou kapacity a duplicit,
+  \item vytváření kol a zadávání časů jednotlivých pokusů,
+  \item výpočet nejlepšího času, průměru a pořadí,
+  \item prohlížení soutěží, registrací a výsledků podle role.
+\end{itemize}
+
+\subsection{Nefunkční požadavky}
+\begin{itemize}
+  \item Vstupy se validují před uložením (kapacita, duplicity, limity časů).
+  \item Výsledky a pořadí musí být deterministické a shodné pro obě úložiště.
+  \item Aplikace musí být přehledná a běžné operace rychlé.
+  \item Úložiště musí jít vyměnit bez zásahu do doménové logiky.
+  \item Kód musí dodržovat vrstvenou architekturu a používat zvolené vzory.
+\end{itemize}

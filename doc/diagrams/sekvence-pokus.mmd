@@ -1,0 +1,29 @@
+sequenceDiagram
+    actor U as Uživatel (ADMIN)
+    participant C as ResultsController
+    participant R as RoundService
+    participant S as SolveService
+    participant D as ISolveDao
+
+    U->>C: vybere soutěž a kolo
+    C->>R: getByCompetition(competitionId)
+    R-->>C: seznam kol
+    C->>D: findByRoundId(roundId)
+    D-->>C: zadané pokusy
+
+    U->>C: vyplní soutěžícího, číslo pokusu, čas a penalizaci
+    C->>C: převede sekundy na milisekundy
+    C->>S: save(Solve(id, round, competitor, attempt, timeMs, penalty))
+    S->>S: validate (čas > 0 a čas <= timeLimitMs)
+    S->>D: findByRoundAndCompetitorAndAttempt(...)
+
+    alt pokus už existuje
+        S-->>C: IllegalStateException
+        C-->>U: "Pokus už pro tohoto soutěžícího existuje."
+    else pokus je platný
+        S->>D: save(solve)
+        D-->>S: uloženo
+        S-->>C: hotovo
+        C->>C: refreshRoundData()
+        C-->>U: nový řádek v tabulce pokusů
+    end

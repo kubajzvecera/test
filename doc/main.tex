@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[czech]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\setlist{itemsep=2pt, topsep=4pt}
+
+% Diagramy: diagrams/<nazev>.mmd -> diagrams/<nazev>.pdf (make diagrams)
+\newcommand{\diagram}[3]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=#2\linewidth,height=0.6\textheight,keepaspectratio]{diagrams/#1.pdf}
+    \caption{#3}
+    \label{fig:#1}
+  \end{figure}}
+
+\title{VIS -- Systém pro organizaci speedcubingových soutěží}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% 1. Vize
+\input{sections/01-vize}
+
+% 2. Funkční specifikace
+\input{sections/02-funkcni-specifikace}
+
+% 3. Technická specifikace
+\input{sections/03-technicka-specifikace}
+
+% 4. Skica uživatelského rozhraní
+\input{sections/04-skica-ui}
+
+% 5. Návrh doménového modelu
+\input{sections/05-domenovy-model}
+
+% 6. Popis architektury
+\input{sections/06-architektura}
+
+\end{document}

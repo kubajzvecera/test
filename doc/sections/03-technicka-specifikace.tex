@@ -1,0 +1,108 @@
+\section{Technická specifikace}
+
+\subsection{První model domény}
+
+\diagram{domena-prvni-model}{1.0}{První model domény -- speedcubing soutěže}
+
+Doménu tvoří tyto entity:
+\begin{itemize}
+  \item \textbf{Competitor} -- soutěžící s volitelným WCA ID, jménem,
+        národností a datem narození.
+  \item \textbf{Organizer} -- organizátor soutěže.
+  \item \textbf{Category} -- kategorie (např. 3x3, 2x2) a formát průměru.
+  \item \textbf{Competition} -- soutěž s městem, datem a kapacitou.
+  \item \textbf{Registration} -- registrace soutěžícího na soutěž.
+  \item \textbf{Round} -- kolo soutěže pro jednu kategorii.
+  \item \textbf{Solve} -- jeden pokus soutěžícího v kole.
+  \item \textbf{Result} -- vypočtený výsledek soutěžícího v kole.
+  \item \textbf{User} -- přihlašovací účet s rolí \texttt{ADMIN} nebo
+        \texttt{COMPETITOR}, volitelně navázaný na soutěžícího.
+\end{itemize}
+
+\subsection{Pravidla modelu}
+\begin{itemize}
+  \item \texttt{Competitor.wcaId} je volitelné, ale pokud je vyplněné, je unikátní.
+  \item \texttt{Competition.maxCapacity} je kladné číslo.
+  \item Registrace je unikátní pro dvojici (soutěž, soutěžící).
+  \item Kolo patří právě jedné soutěži a právě jedné kategorii.
+  \item Pokus je unikátní pro trojici (kolo, soutěžící, číslo pokusu).
+  \item Výsledek je unikátní pro dvojici (kolo, soutěžící).
+  \item Role uživatele je \texttt{ADMIN} nebo \texttt{COMPETITOR}.
+  \item Stav registrace je \texttt{PENDING}, \texttt{CONFIRMED} nebo
+        \texttt{CANCELLED}.
+  \item Typ kola je \texttt{FIRST}, \texttt{SEMI} nebo \texttt{FINAL}.
+  \item Penalizace je \texttt{NONE}, \texttt{PLUS_TWO} nebo \texttt{DNF}.
+\end{itemize}
+
+\subsection{Zjednodušení datového modelu}
+Datový model je záměrně navržen jednoduše:
+\begin{itemize}
+  \item identifikátory entit jsou typu \texttt{BIGINT},
+  \item příznak zaplacení je typu \texttt{BOOLEAN},
+  \item stavy a typy jsou v doméně reprezentovány Java enumy,
+  \item prioritou je demonstrace architektury a vzorů, ne složitost schématu.
+\end{itemize}
+
+\subsection{Zvolené technologie}
+\subsubsection*{Jazyk a build}
+\begin{itemize}
+  \item Java 17
+  \item Maven (Maven Wrapper \texttt{mvnw})
+\end{itemize}
+
+\subsubsection*{Uživatelské rozhraní}
+\begin{itemize}
+  \item JavaFX 21 s FXML
+  \item jedno okno s taby: Přihlášení, Soutěže, Registrace, Výsledky,
+        Soutěžící
+\end{itemize}
+
+\subsubsection*{Úložiště dat}
+\begin{itemize}
+  \item H2 2.x -- relační databáze, SQL DAO, transakce přes Unit of Work
+  \item CSV soubory -- textové DAO, přímý zápis nebo buffer v Unit of Work
+  \item přepínání úložiště konfigurací \texttt{storage.type=sql|csv}
+  \item adresář CSV souborů konfigurovatelný přes \texttt{csv.dir}
+        (výchozí \texttt{data})
+\end{itemize}
+
+\subsection{Podklady pro technologická rozhodnutí}
+\subsubsection*{Proč H2}
+\begin{itemize}
+  \item vestavěná databáze bez instalace serveru,
+  \item podporuje cizí klíče, unikátní omezení i transakce,
+  \item vhodná pro desktopovou aplikaci a školní projekt.
+\end{itemize}
+
+\subsubsection*{Proč CSV jako druhé úložiště}
+\begin{itemize}
+  \item zadání vyžaduje dva funkční způsoby uložení dat,
+  \item CSV je čitelné, jednoduché a nevyžaduje další infrastrukturu,
+  \item umožňuje demonstrovat Strategy a Abstract Factory na úrovni
+        datové vrstvy.
+\end{itemize}
+
+\subsubsection*{Proč vlastní DAO a mappery}
+\begin{itemize}
+  \item doména nesmí záviset na konkrétním úložišti,
+  \item mapování řádků na entity je explicitní a snadno čitelné,
+  \item vzory DAO, Data Mapper a Unit of Work jsou součástí hodnocení.
+\end{itemize}
+
+\subsection{Postupy}
+\begin{itemize}
+  \item Schéma H2 se vytváří při startu aplikace; tabulky staré šablony
+        (Item/Order/Customer/Address) se při migraci odstraní.
+  \item Při prvním startu se vloží ukázková data (organizátoři, kategorie,
+        soutěže, soutěžící, registrace, kola, pokusy, výsledky a uživatelé).
+        SQL i CSV varianta používají společnou třídu \texttt{SeedData}.
+  \item Úložiště se vybírá v \texttt{app.properties} pomocí
+        \texttt{storage.type=sql|csv}.
+  \item CSV úložiště používá jeden soubor na entitu v adresáři
+        \texttt{csv.dir}; při přímém režimu zapisuje hned, v Unit of Work
+        zapisuje celou změněnou množinu až při commitu.
+  \item ID entit přiděluje služba před zápisem; SQL i CSV DAO je ukládají
+        jako součást řádku.
+  \item Spuštění aplikace: \texttt{./mvnw clean javafx:run}.
+  \item Testy služeb a datové vrstvy: \texttt{./mvnw test}.
+\end{itemize}

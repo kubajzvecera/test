@@ -1,0 +1,39 @@
+sequenceDiagram
+    actor U as Uživatel
+    participant C as RegistrationsController
+    participant R as RegistrationService
+    participant D as IRegistrationDao
+    participant S as RegistrationSqlDao / RegistrationCsvDao
+
+    U->>C: vybere soutěž a soutěžícího, klikne Registrovat
+    C->>R: register(competition, competitor)
+    R->>D: findByCompetitionAndCompetitor(competitionId, competitorId)
+
+    alt existuje aktivní registrace
+        R-->>C: IllegalStateException
+        C-->>U: "Soutěžící už je na soutěž registrován."
+    else registrace neexistuje nebo je zrušená
+        R->>D: findByCompetitionId(competitionId)
+        R->>R: spočítá aktivní registrace a porovná s maxCapacity
+
+        alt kapacita je překročena
+            R-->>C: IllegalStateException
+            C-->>U: "Soutěž je plná."
+        else je volné místo
+            R->>D: save(Registration(PENDING, paid = false))
+            D->>S: MERGE nebo zápis CSV
+            S-->>D: uloženo
+            D-->>R: uloženo
+            R-->>C: Registration
+            C->>C: refreshTable()
+            C-->>U: registrace v tabulce se stavem "Čeká"
+        end
+    end
+
+    U->>C: klikne Potvrdit platbu
+    C->>R: confirmPayment(registrationId)
+    R->>D: findById(registrationId)
+    R->>R: ověří, že registrace není zrušená
+    R->>D: save(status = CONFIRMED, paid = true)
+    R-->>C: hotovo
+    C-->>U: stav "Potvrzeno", zaplaceno "Ano"

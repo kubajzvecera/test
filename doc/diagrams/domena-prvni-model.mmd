@@ -1,0 +1,110 @@
+classDiagram
+  direction LR
+
+  class User {
+    +long id
+    +String username
+    +String password
+    +Role role
+  }
+
+  class Competitor {
+    +long id
+    +String wcaId
+    +String firstName
+    +String lastName
+    +String nationality
+    +LocalDate birthDate
+  }
+
+  class Organizer {
+    +long id
+    +String name
+    +String email
+    +String phone
+  }
+
+  class Category {
+    +long id
+    +String name
+    +String format
+  }
+
+  class Competition {
+    +long id
+    +String name
+    +String city
+    +LocalDate startDate
+    +int maxCapacity
+  }
+
+  class Registration {
+    +long id
+    +LocalDateTime registrationDateTime
+    +RegistrationStatus status
+    +boolean paid
+  }
+
+  class Round {
+    +long id
+    +RoundType roundType
+    +int timeLimitMs
+    +int numAdvancing
+  }
+
+  class Solve {
+    +long id
+    +int attemptNumber
+    +int timeMs
+    +Penalty penalty
+  }
+
+  class Result {
+    +long id
+    +Integer averageTimeMs
+    +Integer bestTimeMs
+    +Integer rank
+  }
+
+  class Role {
+    <<enumeration>>
+    ADMIN
+    COMPETITOR
+  }
+
+  class RegistrationStatus {
+    <<enumeration>>
+    PENDING
+    CONFIRMED
+    CANCELLED
+  }
+
+  class RoundType {
+    <<enumeration>>
+    FIRST
+    SEMI
+    FINAL
+  }
+
+  class Penalty {
+    <<enumeration>>
+    NONE
+    PLUS_TWO
+    DNF
+  }
+
+  User "0..1" --> "1" Competitor : účet soutěžícího
+  Organizer "1" --> "*" Competition : pořádá
+  Competition "1" --> "*" Registration : přijímá
+  Competitor "1" --> "*" Registration : podává
+  Competition "1" --> "*" Round : obsahuje
+  Category "1" --> "*" Round : zařazuje
+  Round "1" --> "*" Solve : eviduje
+  Competitor "1" --> "*" Solve : skládá
+  Round "1" --> "*" Result : má
+  Competitor "1" --> "*" Result : dosahuje
+
+  User --> Role
+  Registration --> RegistrationStatus
+  Round --> RoundType
+  Solve --> Penalty
