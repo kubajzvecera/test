@@ -1,5 +1,6 @@
 package com.example.vis_reservation.data.db;
 
+import com.example.vis_reservation.config.AppConfig;
 import org.h2.tools.Server;
 
 import java.io.IOException;
@@ -21,22 +22,30 @@ import java.util.Map;
 
 public final class Database {
 
-    private static final String DB_URL = "jdbc:h2:file:./vis_reservation";
-    private static final String DB_USER = "sa";
-    private static final String DB_PASSWORD = "";
-
     private static Database instance;
     private static Server server;
 
+    private final boolean scoped;
     private Connection connection;
 
-    private Database() {}
+    private Database() {
+        this.scoped = false;
+    }
 
-    public static Database getInstance() {
+    private Database(Connection connection) {
+        this.connection = connection;
+        this.scoped = true;
+    }
+
+    public static synchronized Database getInstance() {
         if (instance == null) {
             instance = new Database();
         }
         return instance;
+    }
+
+    public static Database fromConnection(Connection connection) {
+        return new Database(connection);
     }
 
     public void init() throws SQLException {
@@ -44,15 +53,26 @@ public final class Database {
     }
 
     public Connection getConnection() throws SQLException {
-        if (connection == null || connection.isClosed()) {
-            try {
-                Class.forName("org.h2.Driver");
-            } catch (ClassNotFoundException e) {
-                throw new SQLException("H2 driver not found", e);
-            }
-            connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
+        if (connection != null && !connection.isClosed()) {
+            return connection;
         }
+
+        if (scoped) {
+            throw new SQLException("Spojeni je uzavrene");
+        }
+
+        connection = createConnection();
         return connection;
+    }
+
+    public Connection createConnection() throws SQLException {
+        try {
+            Class.forName("org.h2.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("H2 driver not found", e);
+        }
+        return DriverManager.getConnection(
+                AppConfig.getDbUrl(), AppConfig.getDbUser(), AppConfig.getDbPassword());
     }
 
     public int update(String sql, Object... params) throws SQLException {
@@ -62,22 +82,29 @@ public final class Database {
         }
     }
 
-    @FunctionalInterface
-    public interface RowMapper<T> {
-        T map(ResultSet rs) throws SQLException;
-    }
-
-    public <T> List<T> query(String sql, RowMapper<T> mapper, Object... params) throws SQLException {
+    public long queryLong(String sql, Object... params) throws SQLException {
         try (PreparedStatement stmt = getConnection().prepareStatement(sql)) {
             bindParameters(stmt, params);
             try (ResultSet rs = stmt.executeQuery()) {
-                List<T> result = new ArrayList<>();
-                while (rs.next()) {
-                    result.add(mapper.map(rs));
+                if (rs.next()) {
+                    return rs.getLong(1);
                 }
-                return result;
+                return 0;
             }
         }
+    }
+
+    public List<Long> queryLongs(String sql, Object... params) throws SQLException {
+        List<Long> result = new ArrayList<>();
+        try (PreparedStatement stmt = getConnection().prepareStatement(sql)) {
+            bindParameters(stmt, params);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    result.add(rs.getLong(1));
+                }
+            }
+        }
+        return result;
     }
 
     public void close() {
@@ -99,7 +126,8 @@ public final class Database {
 
     public void startWebServer() {
         Path h2ServerProperties = Paths.get(System.getProperty("user.home"), ".h2.server.properties");
-        String url = "0=Generic H2 (Embedded)|org.h2.Driver|" + DB_URL.replace(":", "\\:") + "|";
+        String url = "0=Generic H2 (Embedded)|org.h2.Driver|"
+                + AppConfig.getDbUrl().replace(":", "\\:") + "|";
         try {
             Files.writeString(h2ServerProperties, url,
                     StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);

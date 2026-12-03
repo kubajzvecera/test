@@ -1,256 +1,399 @@
 package com.example.vis_reservation.data.db;
 
-import com.example.vis_reservation.domain.Address;
-import com.example.vis_reservation.domain.Customer;
-import com.example.vis_reservation.domain.Item;
-import com.example.vis_reservation.domain.Order;
+import com.example.vis_reservation.domain.Category;
+import com.example.vis_reservation.domain.Competition;
+import com.example.vis_reservation.domain.Competitor;
+import com.example.vis_reservation.domain.Organizer;
+import com.example.vis_reservation.domain.Penalty;
+import com.example.vis_reservation.domain.Registration;
+import com.example.vis_reservation.domain.RegistrationStatus;
+import com.example.vis_reservation.domain.Result;
+import com.example.vis_reservation.domain.Role;
+import com.example.vis_reservation.domain.Round;
+import com.example.vis_reservation.domain.RoundType;
+import com.example.vis_reservation.domain.Solve;
+import com.example.vis_reservation.domain.User;
 
-import java.math.BigDecimal;
 import java.sql.SQLException;
-import java.util.List;
 
+/**
+ * Zakladni databazove schema a seed data pro SQL (H2) uloziste.
+ *
+ * <p>Storage zamerne neobsahuje business logiku. Jen pripravi tabulky a
+ * ukazkova data, se kterymi pak pracuji DAO a sluzby.</p>
+ */
 public class Storage {
+
     private final Database database;
 
     public Storage(Database database) {
         this.database = database;
     }
 
+    /**
+     * Odstrani vsechny tabulky. Pouziva se hlavne v testech a pri cistem
+     * spusteni aplikace.
+     */
     public void dropTables() throws SQLException {
-        database.update("DROP TABLE IF EXISTS SHOPPING_CART");
-        database.update("DROP TABLE IF EXISTS ORDERS");
-        database.update("DROP TABLE IF EXISTS CUSTOMER");
-        database.update("DROP TABLE IF EXISTS ITEM");
-        database.update("DROP TABLE IF EXISTS ADDRESS");
+        database.update("DROP TABLE IF EXISTS RESULT CASCADE");
+        database.update("DROP TABLE IF EXISTS SOLVE CASCADE");
+        database.update("DROP TABLE IF EXISTS COMPETITION_ROUND CASCADE");
+        database.update("DROP TABLE IF EXISTS REGISTRATION CASCADE");
+        database.update("DROP TABLE IF EXISTS COMPETITION CASCADE");
+        database.update("DROP TABLE IF EXISTS APP_USER CASCADE");
+        database.update("DROP TABLE IF EXISTS CATEGORY CASCADE");
+        database.update("DROP TABLE IF EXISTS COMPETITOR CASCADE");
+        database.update("DROP TABLE IF EXISTS ORGANIZER CASCADE");
+
+        dropLegacyTables();
     }
 
+    /**
+     * Vytvori tabulky, pokud jeste neexistuji. Zaroven odstrani tabulky
+     * stare sablony (Item/Order/Customer/Address), aby se novy model
+     * nepletl se starym.
+     */
     public void createTables() throws SQLException {
-        database.update("""
-                CREATE TABLE IF NOT EXISTS ITEM (
-                    id BIGINT PRIMARY KEY,
-                    name VARCHAR(100) NOT NULL,
-                    description VARCHAR(500),
-                    price DECIMAL(10, 2) NOT NULL
-                )
-                """
-        );
-        database.update("""
-                CREATE TABLE IF NOT EXISTS ADDRESS (
-                    id BIGINT PRIMARY KEY,
-                    street VARCHAR(100),
-                    city VARCHAR(100),
-                    house_number VARCHAR(20),
-                    zip_code VARCHAR(10)
-                )
-                """
-        );
-        database.update("""
-                CREATE TABLE IF NOT EXISTS CUSTOMER (
-                    id BIGINT PRIMARY KEY,
-                    fname VARCHAR(100),
-                    lname VARCHAR(100),
-                    phone VARCHAR(30),
-                    email VARCHAR(150),
-                    address_id BIGINT,
-                    FOREIGN KEY (address_id) REFERENCES ADDRESS(id)
-                )
-                """
-        );
-        database.update("""
-                CREATE TABLE IF NOT EXISTS ORDERS (
-                    id BIGINT PRIMARY KEY,
-                    customer_id BIGINT,
-                    CONSTRAINT FK_ORDERS_CUSTOMER FOREIGN KEY (customer_id) REFERENCES CUSTOMER(id)
-                )
-                """
-        );
-        database.update("""
-                CREATE TABLE IF NOT EXISTS SHOPPING_CART (
-                    order_id BIGINT,
-                    item_id BIGINT,
-                    PRIMARY KEY (order_id, item_id),
-                    FOREIGN KEY (order_id) REFERENCES ORDERS(id),
-                    FOREIGN KEY (item_id) REFERENCES ITEM(id)
-                )
-                """
-        );
+        dropLegacyTables();
 
-        // migrace uz existujici databaze
-        database.update("ALTER TABLE ORDERS ADD COLUMN IF NOT EXISTS customer_id BIGINT");
         database.update("""
-                ALTER TABLE ORDERS ADD CONSTRAINT IF NOT EXISTS FK_ORDERS_CUSTOMER
-                FOREIGN KEY (customer_id) REFERENCES CUSTOMER(id)
+                CREATE TABLE IF NOT EXISTS ORGANIZER (
+                    id BIGINT PRIMARY KEY,
+                    name VARCHAR(150) NOT NULL,
+                    email VARCHAR(150) NOT NULL,
+                    phone VARCHAR(30)
+                )
+                """
+        );
+        database.update("""
+                CREATE TABLE IF NOT EXISTS COMPETITOR (
+                    id BIGINT PRIMARY KEY,
+                    wca_id VARCHAR(20) UNIQUE,
+                    first_name VARCHAR(100) NOT NULL,
+                    last_name VARCHAR(100) NOT NULL,
+                    nationality VARCHAR(100) NOT NULL,
+                    birth_date DATE NOT NULL
+                )
+                """
+        );
+        database.update("""
+                CREATE TABLE IF NOT EXISTS CATEGORY (
+                    id BIGINT PRIMARY KEY,
+                    name VARCHAR(50) NOT NULL UNIQUE,
+                    category_format VARCHAR(20) NOT NULL
+                )
+                """
+        );
+        database.update("""
+                CREATE TABLE IF NOT EXISTS COMPETITION (
+                    id BIGINT PRIMARY KEY,
+                    name VARCHAR(150) NOT NULL,
+                    city VARCHAR(100) NOT NULL,
+                    start_date DATE NOT NULL,
+                    max_capacity INT NOT NULL,
+                    organizer_id BIGINT NOT NULL,
+                    CONSTRAINT FK_COMPETITION_ORGANIZER
+                        FOREIGN KEY (organizer_id) REFERENCES ORGANIZER(id)
+                )
+                """
+        );
+        database.update("""
+                CREATE TABLE IF NOT EXISTS REGISTRATION (
+                    id BIGINT PRIMARY KEY,
+                    competition_id BIGINT NOT NULL,
+                    competitor_id BIGINT NOT NULL,
+                    registration_datetime TIMESTAMP NOT NULL,
+                    status VARCHAR(20) NOT NULL,
+                    paid BOOLEAN NOT NULL DEFAULT FALSE,
+                    CONSTRAINT UQ_REGISTRATION UNIQUE (competition_id, competitor_id),
+                    CONSTRAINT FK_REGISTRATION_COMPETITION
+                        FOREIGN KEY (competition_id) REFERENCES COMPETITION(id),
+                    CONSTRAINT FK_REGISTRATION_COMPETITOR
+                        FOREIGN KEY (competitor_id) REFERENCES COMPETITOR(id)
+                )
+                """
+        );
+        database.update("""
+                CREATE TABLE IF NOT EXISTS COMPETITION_ROUND (
+                    id BIGINT PRIMARY KEY,
+                    competition_id BIGINT NOT NULL,
+                    category_id BIGINT NOT NULL,
+                    round_type VARCHAR(20) NOT NULL,
+                    time_limit_ms INT NOT NULL,
+                    num_advancing INT NOT NULL,
+                    CONSTRAINT FK_ROUND_COMPETITION
+                        FOREIGN KEY (competition_id) REFERENCES COMPETITION(id),
+                    CONSTRAINT FK_ROUND_CATEGORY
+                        FOREIGN KEY (category_id) REFERENCES CATEGORY(id)
+                )
+                """
+        );
+        database.update("""
+                CREATE TABLE IF NOT EXISTS SOLVE (
+                    id BIGINT PRIMARY KEY,
+                    round_id BIGINT NOT NULL,
+                    competitor_id BIGINT NOT NULL,
+                    attempt_number INT NOT NULL,
+                    time_ms INT NOT NULL,
+                    penalty VARCHAR(20) NOT NULL,
+                    CONSTRAINT UQ_SOLVE UNIQUE (round_id, competitor_id, attempt_number),
+                    CONSTRAINT FK_SOLVE_ROUND
+                        FOREIGN KEY (round_id) REFERENCES COMPETITION_ROUND(id),
+                    CONSTRAINT FK_SOLVE_COMPETITOR
+                        FOREIGN KEY (competitor_id) REFERENCES COMPETITOR(id)
+                )
+                """
+        );
+        database.update("""
+                CREATE TABLE IF NOT EXISTS RESULT (
+                    id BIGINT PRIMARY KEY,
+                    round_id BIGINT NOT NULL,
+                    competitor_id BIGINT NOT NULL,
+                    average_time_ms INT,
+                    best_time_ms INT,
+                    final_rank INT,
+                    CONSTRAINT UQ_RESULT UNIQUE (round_id, competitor_id),
+                    CONSTRAINT FK_RESULT_ROUND
+                        FOREIGN KEY (round_id) REFERENCES COMPETITION_ROUND(id),
+                    CONSTRAINT FK_RESULT_COMPETITOR
+                        FOREIGN KEY (competitor_id) REFERENCES COMPETITOR(id)
+                )
+                """
+        );
+        database.update("""
+                CREATE TABLE IF NOT EXISTS APP_USER (
+                    id BIGINT PRIMARY KEY,
+                    username VARCHAR(100) NOT NULL UNIQUE,
+                    password VARCHAR(100) NOT NULL,
+                    role VARCHAR(20) NOT NULL,
+                    competitor_id BIGINT,
+                    CONSTRAINT FK_USER_COMPETITOR
+                        FOREIGN KEY (competitor_id) REFERENCES COMPETITOR(id)
+                )
                 """
         );
     }
 
+    /**
+     * Vlozi ukazkova data, jen pokud je dana tabulka prazdna.
+     */
     public void seedData() throws SQLException {
-        seedAddresses();
-        seedCustomers();
-        seedItems();
-        seedOrders();
+        seedOrganizers();
+        seedCompetitors();
+        seedCategories();
+        seedCompetitions();
+        seedRegistrations();
+        seedRounds();
+        seedSolves();
+        seedResults();
+        seedUsers();
     }
 
-    private void seedAddresses() throws SQLException {
-        long count = count("ADDRESS");
-        long nextId = nextId("ADDRESS");
-        if (count < 1) {
-            saveAddress(new Address(nextId++, "Hlavni", "Praha", "123", "11000"));
-        }
-        if (count < 2) {
-            saveAddress(new Address(nextId++, "Skolska", "Ostrava", "45", "70200"));
-        }
-    }
-
-    private void seedCustomers() throws SQLException {
-        long count = count("CUSTOMER");
-        long nextId = nextId("CUSTOMER");
-        List<Long> addressIds = queryIds("SELECT id FROM ADDRESS ORDER BY id");
-        if (count < 1) {
-            saveCustomer(new Customer(nextId++, "Jan", "Novak", "+420 777 123 456",
-                    "jan.novak@email.cz", findAddress(addressIds, 0)));
-        }
-        if (count < 2) {
-            saveCustomer(new Customer(nextId++, "Petra", "Svobodova", "+420 605 987 654",
-                    "petra.svobodova@email.cz", findAddress(addressIds, 1)));
-        }
-    }
-
-    private void seedItems() throws SQLException {
-        if (count("ITEM") > 0) {
+    private void seedOrganizers() throws SQLException {
+        if (!isEmpty("ORGANIZER")) {
             return;
         }
-        saveItem(new Item(1, "Stul", "Dreveny jidelni stul", new BigDecimal("2499.90")));
-        saveItem(new Item(2, "Zidle", "Polstrovana kancelarska zidle", new BigDecimal("1299.50")));
-        saveItem(new Item(3, "Lampa", "Stojaci lampa", new BigDecimal("899.00")));
-    }
-
-    public void saveAddress(Address address) throws SQLException {
-        database.update("""
-                INSERT INTO ADDRESS (id, street, city, house_number, zip_code)
-                VALUES (?, ?, ?, ?, ?)
-                """,
-                address.getId(), address.getStreet(), address.getCity(),
-                address.getHouseNumber(), address.getZipCode()
-        );
-    }
-
-    public void saveCustomer(Customer customer) throws SQLException {
-        database.update("""
-                INSERT INTO CUSTOMER (id, fname, lname, phone, email, address_id)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                customer.getId(), customer.getFname(), customer.getLname(),
-                customer.getPhone(), customer.getEmail(),
-                customer.getAddress() != null ? customer.getAddress().getId() : null
-        );
-    }
-
-    public void saveItem(Item item) throws SQLException {
-        database.update("""
-                INSERT INTO ITEM (id, name, description, price)
-                VALUES (?, ?, ?, ?)
-                """,
-                item.getId(), item.getName(), item.getDesc(), item.getPrice()
-        );
-    }
-
-    public void saveOrder(Order order) throws SQLException {
-        database.update("""
-                INSERT INTO ORDERS (id, customer_id)
-                VALUES (?, ?)
-                """,
-                order.getId(),
-                order.getCustomer() != null ? order.getCustomer().getId() : null
-        );
-        for (Item item : order.getItems()) {
+        for (Organizer organizer : SeedData.organizers()) {
             database.update("""
-                    INSERT INTO SHOPPING_CART (order_id, item_id)
-                    VALUES (?, ?)
+                    INSERT INTO ORGANIZER (id, name, email, phone)
+                    VALUES (?, ?, ?, ?)
                     """,
-                    order.getId(), item.getId()
+                    organizer.getId(), organizer.getName(),
+                    organizer.getEmail(), organizer.getPhone()
             );
         }
     }
 
-    private void seedOrders() throws SQLException {
-        List<Long> customerIds = queryIds("SELECT id FROM CUSTOMER ORDER BY id");
-        List<Long> itemIds = queryIds("SELECT id FROM ITEM ORDER BY id");
-        if (customerIds.isEmpty() || itemIds.isEmpty()) {
+    private void seedCompetitors() throws SQLException {
+        if (!isEmpty("COMPETITOR")) {
             return;
         }
-
-        List<Long> orderIds = queryIds("SELECT id FROM ORDERS ORDER BY id");
-        if (orderIds.isEmpty()) {
-            createOrders(customerIds, itemIds);
-        } else {
-            assignMissingCustomers(customerIds);
+        for (Competitor competitor : SeedData.competitors()) {
+            database.update("""
+                    INSERT INTO COMPETITOR
+                        (id, wca_id, first_name, last_name, nationality, birth_date)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    competitor.getId(), competitor.getWcaId(),
+                    competitor.getFirstName(), competitor.getLastName(),
+                    competitor.getNationality(),
+                    competitor.getBirthDate() != null
+                            ? java.sql.Date.valueOf(competitor.getBirthDate())
+                            : null
+            );
         }
     }
 
-    private void createOrders(List<Long> customerIds, List<Long> itemIds) throws SQLException {
-        long orderId = nextId("ORDERS");
-        int itemIndex = 0;
-        for (Long customerId : customerIds) {
-            if (itemIndex >= itemIds.size()) {
-                break;
-            }
-            database.update("INSERT INTO ORDERS (id, customer_id) VALUES (?, ?)", orderId, customerId);
-            int itemsInOrder = Math.min(2, itemIds.size() - itemIndex);
-            for (int i = 0; i < itemsInOrder; i++) {
-                database.update("""
-                        INSERT INTO SHOPPING_CART (order_id, item_id)
-                        VALUES (?, ?)
-                        """,
-                        orderId, itemIds.get(itemIndex++)
-                );
-            }
-            orderId++;
+    private void seedCategories() throws SQLException {
+        if (!isEmpty("CATEGORY")) {
+            return;
+        }
+        for (Category category : SeedData.categories()) {
+            database.update("""
+                    INSERT INTO CATEGORY (id, name, category_format)
+                    VALUES (?, ?, ?)
+                    """,
+                    category.getId(), category.getName(), category.getFormat()
+            );
         }
     }
 
-    private void assignMissingCustomers(List<Long> customerIds) throws SQLException {
-        List<Long> ordersWithoutCustomer = queryIds(
-                "SELECT id FROM ORDERS WHERE customer_id IS NULL ORDER BY id");
-        int index = 0;
-        for (Long orderId : ordersWithoutCustomer) {
-            database.update("UPDATE ORDERS SET customer_id = ? WHERE id = ?",
-                    customerIds.get(index % customerIds.size()), orderId);
-            index++;
+    private void seedCompetitions() throws SQLException {
+        if (!isEmpty("COMPETITION")) {
+            return;
+        }
+        for (Competition competition : SeedData.competitions()) {
+            database.update("""
+                    INSERT INTO COMPETITION
+                        (id, name, city, start_date, max_capacity, organizer_id)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    competition.getId(), competition.getName(),
+                    competition.getCity(),
+                    competition.getStartDate() != null
+                            ? java.sql.Date.valueOf(competition.getStartDate())
+                            : null,
+                    competition.getMaxCapacity(),
+                    competition.getOrganizer() != null
+                            ? competition.getOrganizer().getId()
+                            : null
+            );
         }
     }
 
-    private long count(String table) throws SQLException {
-        List<Long> result = database.query("SELECT COUNT(*) FROM " + table, rs -> rs.getLong(1));
-        return result.isEmpty() ? 0 : result.get(0);
-    }
-
-    private long nextId(String table) throws SQLException {
-        List<Long> result = database.query(
-                "SELECT COALESCE(MAX(id), 0) + 1 FROM " + table, rs -> rs.getLong(1));
-        return result.isEmpty() ? 1 : result.get(0);
-    }
-
-    private List<Long> queryIds(String sql) throws SQLException {
-        return database.query(sql, rs -> rs.getLong(1));
-    }
-
-    private Address findAddress(List<Long> addressIds, int index) throws SQLException {
-        if (addressIds.isEmpty()) {
-            return null;
+    private void seedRegistrations() throws SQLException {
+        if (!isEmpty("REGISTRATION")) {
+            return;
         }
-        long id = addressIds.get(Math.min(index, addressIds.size() - 1));
-        List<Address> addresses = database.query(
-                "SELECT id, street, city, house_number, zip_code FROM ADDRESS WHERE id = ?",
-                rs -> new Address(
-                        rs.getLong("id"),
-                        rs.getString("street"),
-                        rs.getString("city"),
-                        rs.getString("house_number"),
-                        rs.getString("zip_code")
-                ),
-                id
-        );
-        return addresses.isEmpty() ? null : addresses.get(0);
+        for (Registration registration : SeedData.registrations()) {
+            database.update("""
+                    INSERT INTO REGISTRATION
+                        (id, competition_id, competitor_id, registration_datetime, status, paid)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    registration.getId(),
+                    registration.getCompetition() != null
+                            ? registration.getCompetition().getId()
+                            : null,
+                    registration.getCompetitor() != null
+                            ? registration.getCompetitor().getId()
+                            : null,
+                    registration.getRegistrationDateTime() != null
+                            ? java.sql.Timestamp.valueOf(registration.getRegistrationDateTime())
+                            : null,
+                    registration.getStatus() != null
+                            ? registration.getStatus().name()
+                            : RegistrationStatus.PENDING.name(),
+                    registration.isPaid()
+            );
+        }
+    }
+
+    private void seedRounds() throws SQLException {
+        if (!isEmpty("COMPETITION_ROUND")) {
+            return;
+        }
+        for (Round round : SeedData.rounds()) {
+            database.update("""
+                    INSERT INTO COMPETITION_ROUND
+                        (id, competition_id, category_id, round_type, time_limit_ms, num_advancing)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    round.getId(),
+                    round.getCompetition() != null
+                            ? round.getCompetition().getId()
+                            : null,
+                    round.getCategory() != null
+                            ? round.getCategory().getId()
+                            : null,
+                    round.getRoundType() != null
+                            ? round.getRoundType().name()
+                            : RoundType.FIRST.name(),
+                    round.getTimeLimitMs(),
+                    round.getNumAdvancing()
+            );
+        }
+    }
+
+    private void seedSolves() throws SQLException {
+        if (!isEmpty("SOLVE")) {
+            return;
+        }
+        for (Solve solve : SeedData.solves()) {
+            database.update("""
+                    INSERT INTO SOLVE
+                        (id, round_id, competitor_id, attempt_number, time_ms, penalty)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    solve.getId(),
+                    solve.getRound() != null ? solve.getRound().getId() : null,
+                    solve.getCompetitor() != null ? solve.getCompetitor().getId() : null,
+                    solve.getAttemptNumber(),
+                    solve.getTimeMs(),
+                    solve.getPenalty() != null ? solve.getPenalty().name() : null
+            );
+        }
+    }
+
+    private void seedResults() throws SQLException {
+        if (!isEmpty("RESULT")) {
+            return;
+        }
+        for (Result result : SeedData.results()) {
+            database.update("""
+                    INSERT INTO RESULT
+                        (id, round_id, competitor_id, average_time_ms, best_time_ms, final_rank)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    result.getId(),
+                    result.getRound() != null ? result.getRound().getId() : null,
+                    result.getCompetitor() != null ? result.getCompetitor().getId() : null,
+                    result.getAverageTimeMs(),
+                    result.getBestTimeMs(),
+                    result.getRank()
+            );
+        }
+    }
+
+    private void seedUsers() throws SQLException {
+        if (!isEmpty("APP_USER")) {
+            return;
+        }
+        for (User user : SeedData.users()) {
+            database.update("""
+                    INSERT INTO APP_USER
+                        (id, username, password, role, competitor_id)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    user.getId(), user.getUsername(), user.getPassword(),
+                    user.getRole() != null ? user.getRole().name() : null,
+                    user.getCompetitor() != null ? user.getCompetitor().getId() : null
+            );
+        }
+    }
+
+    private boolean isEmpty(String table) throws SQLException {
+        return database.queryLong("SELECT COUNT(*) FROM " + table) == 0;
+    }
+
+    private void dropLegacyTables() throws SQLException {
+        database.update("DROP TABLE IF EXISTS SHOPPING_CART CASCADE");
+        database.update("DROP TABLE IF EXISTS ORDERS CASCADE");
+
+        // Stara sablona mela APP_USER s customer_id misto competitor_id.
+        if (!hasColumn("APP_USER", "COMPETITOR_ID")) {
+            database.update("DROP TABLE IF EXISTS APP_USER CASCADE");
+        }
+
+        database.update("DROP TABLE IF EXISTS CUSTOMER CASCADE");
+        database.update("DROP TABLE IF EXISTS ITEM CASCADE");
+        database.update("DROP TABLE IF EXISTS ADDRESS CASCADE");
+    }
+
+    private boolean hasColumn(String table, String column) throws SQLException {
+        return database.queryLong("""
+                SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_NAME = ? AND COLUMN_NAME = ?
+                """, table, column) > 0;
     }
 }
