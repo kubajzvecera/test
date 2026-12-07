@@ -53,7 +53,9 @@
 
 \diagram{ucty}{0.75}{Use case diagram -- účty a přístup}
 
-\diagram{souteze}{0.85}{Use case diagram -- soutěžící, soutěže a číselníky}
+\diagram{soutezici}{0.75}{Use case diagram -- správa soutěžících}
+
+\diagram{souteze}{0.85}{Use case diagram -- soutěže a číselníky}
 
 \diagram{registrace}{0.80}{Use case diagram -- registrace}
 
@@ -175,7 +177,7 @@
       \item Administrátor spustí výpočet výsledků pro kolo.
       \item Systém seskupí pokusy podle soutěžícího.
       \item Pro každého soutěžícího spočítá nejlepší platný čas a průměr.
-      \item Při penalizaci \texttt{PLUS_TWO} přičte 2000 ms.
+      \item Při penalizaci \texttt{PLUS\_TWO} přičte 2000 ms.
       \item Pokusy \texttt{DNF} vyloučí z průměru podle zvolené politiky.
       \item Systém seřadí soutěžící podle průměru, při shodě podle nejlepšího času.
       \item Systém uloží výsledky a pořadí.
@@ -234,7 +236,7 @@ ve službách.
   \item Pokus je unikátní pro trojici (kolo, soutěžící, číslo pokusu).
   \item Výsledek je unikátní pro dvojici (kolo, soutěžící).
   \item Čas pokusu musí být větší než 0 a nesmí překročit limit kola.
-  \item Penalizace \texttt{PLUS_TWO} přičítá 2000 ms, \texttt{DNF} je neplatný pokus.
+  \item Penalizace \texttt{PLUS\_TWO} přičítá 2000 ms, \texttt{DNF} je neplatný pokus.
   \item Pořadí se určuje podle průměru, při shodě podle nejlepšího času.
   \item Postupující jsou první \texttt{numAdvancing} soutěžící v kole.
 \end{itemize}

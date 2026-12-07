@@ -1,0 +1,12 @@
+flowchart LR
+  Admin["👑 Administrátor"]
+
+  subgraph M["Modul: Správa soutěžících"]
+    UC03([03 Vytvoření soutěžícího])
+    UC04([04 Úprava soutěžícího])
+    UC05([05 Výpis soutěžících])
+  end
+
+  Admin --> UC03
+  Admin --> UC04
+  Admin --> UC05

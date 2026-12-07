@@ -31,16 +31,7 @@ Doménu tvoří tyto entity:
   \item Stav registrace je \texttt{PENDING}, \texttt{CONFIRMED} nebo
         \texttt{CANCELLED}.
   \item Typ kola je \texttt{FIRST}, \texttt{SEMI} nebo \texttt{FINAL}.
-  \item Penalizace je \texttt{NONE}, \texttt{PLUS_TWO} nebo \texttt{DNF}.
-\end{itemize}
-
-\subsection{Zjednodušení datového modelu}
-Datový model je záměrně navržen jednoduše:
-\begin{itemize}
-  \item identifikátory entit jsou typu \texttt{BIGINT},
-  \item příznak zaplacení je typu \texttt{BOOLEAN},
-  \item stavy a typy jsou v doméně reprezentovány Java enumy,
-  \item prioritou je demonstrace architektury a vzorů, ne složitost schématu.
+  \item Penalizace je \texttt{NONE}, \texttt{PLUS\_TWO} nebo \texttt{DNF}.
 \end{itemize}
 
 \subsection{Zvolené technologie}
@@ -71,12 +62,12 @@ Datový model je záměrně navržen jednoduše:
 \begin{itemize}
   \item vestavěná databáze bez instalace serveru,
   \item podporuje cizí klíče, unikátní omezení i transakce,
-  \item vhodná pro desktopovou aplikaci a školní projekt.
+  \item vhodná pro lokální desktopovou aplikaci s jedním uživatelem.
 \end{itemize}
 
 \subsubsection*{Proč CSV jako druhé úložiště}
 \begin{itemize}
-  \item zadání vyžaduje dva funkční způsoby uložení dat,
+  \item poskytuje alternativní nezávislý způsob uložení dat bez databázového serveru,
   \item CSV je čitelné, jednoduché a nevyžaduje další infrastrukturu,
   \item umožňuje demonstrovat Strategy a Abstract Factory na úrovni
         datové vrstvy.
@@ -84,15 +75,15 @@ Datový model je záměrně navržen jednoduše:
 
 \subsubsection*{Proč vlastní DAO a mappery}
 \begin{itemize}
-  \item doména nesmí záviset na konkrétním úložišti,
-  \item mapování řádků na entity je explicitní a snadno čitelné,
-  \item vzory DAO, Data Mapper a Unit of Work jsou součástí hodnocení.
+  \item doména nesmí záviset na konkrétním úložišti ani na ORM frameworku,
+  \item jednotné rozhraní DAO umožňuje přepínat mezi SQL a CSV bez zásahu do služeb,
+  \item ruční implementace Data Mapperu, Unit of Work a Identity Map bez ORM
+        (JPA/Hibernate) dává plnou kontrolu nad mapováním i transakcemi.
 \end{itemize}
 
 \subsection{Postupy}
 \begin{itemize}
-  \item Schéma H2 se vytváří při startu aplikace; tabulky staré šablony
-        (Item/Order/Customer/Address) se při migraci odstraní.
+  \item Schéma H2 se vytváří automaticky při startu aplikace.
   \item Při prvním startu se vloží ukázková data (organizátoři, kategorie,
         soutěže, soutěžící, registrace, kola, pokusy, výsledky a uživatelé).
         SQL i CSV varianta používají společnou třídu \texttt{SeedData}.

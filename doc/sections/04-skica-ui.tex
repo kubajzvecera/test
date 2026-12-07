@@ -20,106 +20,48 @@ načtou, aby se projevily změny z jiné části aplikace.
 
 \subsection{Přihlášení}
 
-\begin{verbatim}
-+--------------------------------------------------------------+
-| [Přihlášení] [Soutěže] [Registrace] [Výsledky] [Soutěžící]    |
-+--------------------------------------------------------------+
-| Přihlášení uživatele                                         |
-| Ukázkové účty: admin/admin, jan/jan, petra/petra, tomas/tomas |
-|                                                              |
-| Uživatelské jméno: [__________________________]              |
-| Heslo:             [__________________________]              |
-|                                                              |
-| [Přihlásit se]                                               |
-|                                                              |
-| (po přihlášení) Aktuálně přihlášený uživatel                 |
-| Uživatel: admin      Role: ADMIN                             |
-| Soutěžící: Žádný (systémový účet)                             |
-| [Odhlásit se]                                                |
-+--------------------------------------------------------------+
-\end{verbatim}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{wireframes/01-prihlaseni.png}
+  \caption{Skica obrazovky Přihlášení (stav před a po přihlášení)}
+  \label{fig:wireframe-prihlaseni}
+\end{figure}
 
 \subsection{Soutěže}
 
-\begin{verbatim}
-+--------------------------------------------------------------+
-| Soutěže                                                      |
-| Vyberte soutěž v tabulce a upravte ji, nebo vytvořte novou.  |
-+--------------------------------------------------------------+
-| Název             | Město   | Datum      | Kap. | Organizátor |
-| Praha Open 2026   | Praha   | 2026-03-14 |  40  | ČSA         |
-| Brno Cube Day     | Brno    | 2026-04-18 |  30  | Brno Cube   |
-+--------------------------------------------------------------+
-| Nová / upravovaná soutěž (jen ADMIN)                        |
-| Název:        [__________________________]                   |
-| Město:        [__________________________]                   |
-| Datum:        [2026-06-13]                                   |
-| Kapacita:     [60]                                           |
-| Organizátor:  [Czech Speedcubing Association        v]      |
-| [Uložit] [Nový záznam]                                       |
-+--------------------------------------------------------------+
-\end{verbatim}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{wireframes/02-souteze.png}
+  \caption{Skica obrazovky Správa soutěží}
+  \label{fig:wireframe-souteze}
+\end{figure}
 
 \subsection{Registrace}
 
-\begin{verbatim}
-+--------------------------------------------------------------+
-| Registrace na soutěž                                         |
-| Soutěž: [Praha Open 2026                              v]      |
-|                                                              |
-| Soutěžící (jen ADMIN): [Jan Novák                     v]     |
-| [Registrovat] [Potvrdit platbu] [Zrušit registraci]          |
-|                                                              |
-| Soutěž: Praha Open 2026 (kapacita 40)                        |
-+--------------------------------------------------------------+
-| Soutěžící        | Datum registrace    | Stav       | Zapl.  |
-| Jan Novák        | 2026-02-01 10:15    | Potvrzeno  | Ano    |
-| Petra Svobodová  | 2026-02-02 09:40    | Čeká       | Ne     |
-+--------------------------------------------------------------+
-\end{verbatim}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{wireframes/03-registrace.png}
+  \caption{Skica obrazovky Registrace na soutěž}
+  \label{fig:wireframe-registrace}
+\end{figure}
 
 \subsection{Výsledky}
 
-\begin{verbatim}
-+--------------------------------------------------------------+
-| Výsledky a pořadí                                            |
-| Soutěž: [Praha Open 2026     v]  Kolo: [3x3x3 - 1. kolo v]  |
-+--------------------------------------------------------------+
-| Nové kolo (jen ADMIN)                                        |
-| Kategorie: [3x3x3 (avg5)   v]  Typ kola: [1. kolo      v]    |
-| Limit (s): [60]                Postupujících: [8]            |
-| [Vytvořit kolo]                                              |
-+--------------------------------------------------------------+
-| Zápis pokusu (jen ADMIN)                                     |
-| Soutěžící: [Jan Novák      v]  Pokus: [1]                    |
-| Čas (s):   [12.34]             Penalizace: [Bez pen. v]      |
-| [Uložit pokus] [Vypočítat výsledky]                          |
-+--------------------------------------------------------------+
-| Zadané pokusy                    | Výsledky a pořadí          |
-| Soutěžící | P. | Čas | Fin. | P. | Pořadí   | Soutěžící | Avg | Best|
-| Jan Novák | 1  | 12.3| 12.3 | -  | 1. z 3   | Jan Novák |12.30|11.89|
-| Jan Novák | 2  | 11.9| 11.9 | -  | 2. z 3   | Petra ... |14.47|13.20|
-+--------------------------------------------------------------+
-\end{verbatim}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{wireframes/04-vysledky.png}
+  \caption{Skica obrazovky Výsledky a pořadí}
+  \label{fig:wireframe-vysledky}
+\end{figure}
 
 \subsection{Soutěžící}
 
-\begin{verbatim}
-+--------------------------------------------------------------+
-| Soutěžící                                                    |
-| WCA ID je volitelné, ale musí být unikátní.                  |
-+--------------------------------------------------------------+
-| WCA ID      | Jméno a příjmení | Národnost | Narození        |
-| 2019NOVA01  | Jan Novák        | CZ        | 2001-05-12      |
-| 2018SVOB02  | Petra Svobodová  | CZ        | 2003-08-21      |
-+--------------------------------------------------------------+
-| Nový / upravovaný soutěžící (jen ADMIN)                     |
-| WCA ID: [2019NOVA01]   Jméno:    [Jan]                       |
-| Příjmení: [Novák]      Národnost:[CZ]                        |
-| Narození: [2001-05-12]                                       |
-| [Uložit] [Nový záznam]                                       |
-+--------------------------------------------------------------+
-\end{verbatim}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{wireframes/05-soutezici.png}
+  \caption{Skica obrazovky Správa soutěžících}
+  \label{fig:wireframe-soutezici}
+\end{figure}
 
 \subsection{Chování a vazby}
 

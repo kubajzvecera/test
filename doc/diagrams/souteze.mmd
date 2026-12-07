@@ -1,11 +1,6 @@
 flowchart LR
   Admin["👑 Administrátor"]
-
-  subgraph M1["Správa soutěžících"]
-    UC03([03 Vytvoření soutěžícího])
-    UC04([04 Úprava soutěžícího])
-    UC05([05 Výpis soutěžících])
-  end
+  Competitor["👤 Soutěžící"]
 
   subgraph M2["Správa soutěží"]
     UC06([06 Vytvoření soutěže])
@@ -18,12 +13,10 @@ flowchart LR
     UC19([19 Správa organizátorů])
   end
 
-  Admin --> UC03
-  Admin --> UC04
-  Admin --> UC05
   Admin --> UC06
   Admin --> UC07
   Admin --> UC08
+  Competitor --> UC08
   Admin --> UC18
   Admin --> UC19
 
