@@ -1,6 +1,8 @@
 package com.example.vis_reservation.domain.service;
 
 import com.example.vis_reservation.data.dao.IRegistrationDao;
+import com.example.vis_reservation.data.unitofwork.IUnitOfWork;
+import com.example.vis_reservation.data.unitofwork.IUnitOfWorkFactory;
 import com.example.vis_reservation.domain.Competition;
 import com.example.vis_reservation.domain.Competitor;
 import com.example.vis_reservation.domain.Registration;
@@ -12,9 +14,16 @@ import java.util.List;
 public class RegistrationService {
 
     private final IRegistrationDao registrationDao;
+    private final IUnitOfWorkFactory unitOfWorkFactory;
 
     public RegistrationService(IRegistrationDao registrationDao) {
+        this(registrationDao, null);
+    }
+
+    public RegistrationService(IRegistrationDao registrationDao,
+                               IUnitOfWorkFactory unitOfWorkFactory) {
         this.registrationDao = registrationDao;
+        this.unitOfWorkFactory = unitOfWorkFactory;
     }
 
     public List<Registration> getAllRegistrations() {
@@ -38,13 +47,26 @@ public class RegistrationService {
             throw new IllegalArgumentException("Soutěž i soutěžící musí být vyplněni.");
         }
 
-        Registration existing = registrationDao.findByCompetitionAndCompetitor(
+        if (unitOfWorkFactory != null) {
+            try (IUnitOfWork unitOfWork = unitOfWorkFactory.createUnitOfWork()) {
+                Registration result = registerWithDao(
+                        unitOfWork.createRegistrationDao(), competition, competitor);
+                unitOfWork.commit();
+                return result;
+            }
+        }
+        return registerWithDao(registrationDao, competition, competitor);
+    }
+
+    private Registration registerWithDao(IRegistrationDao activeDao,
+                                         Competition competition, Competitor competitor) {
+        Registration existing = activeDao.findByCompetitionAndCompetitor(
                 competition.getId(), competitor.getId());
         if (existing != null && existing.getStatus() != RegistrationStatus.CANCELLED) {
             throw new IllegalStateException("Soutěžící už je na soutěž registrován.");
         }
 
-        long activeCount = registrationDao.findByCompetitionId(competition.getId()).stream()
+        long activeCount = activeDao.findByCompetitionId(competition.getId()).stream()
                 .filter(r -> r.getStatus() != RegistrationStatus.CANCELLED)
                 .count();
         if (activeCount >= competition.getMaxCapacity()) {
@@ -58,24 +80,35 @@ public class RegistrationService {
             existing.setRegistrationDateTime(LocalDateTime.now());
             existing.setStatus(RegistrationStatus.PENDING);
             existing.setPaid(false);
-            registrationDao.save(existing);
+            activeDao.save(existing);
             return existing;
         }
 
         Registration registration = new Registration(
-                nextId(),
+                nextId(activeDao),
                 competition,
                 competitor,
                 LocalDateTime.now(),
                 RegistrationStatus.PENDING,
                 false
         );
-        registrationDao.save(registration);
+        activeDao.save(registration);
         return registration;
     }
 
     public void confirmPayment(long registrationId) {
-        Registration registration = registrationDao.findById(registrationId);
+        if (unitOfWorkFactory != null) {
+            try (IUnitOfWork unitOfWork = unitOfWorkFactory.createUnitOfWork()) {
+                confirmPaymentWithDao(unitOfWork.createRegistrationDao(), registrationId);
+                unitOfWork.commit();
+                return;
+            }
+        }
+        confirmPaymentWithDao(registrationDao, registrationId);
+    }
+
+    private void confirmPaymentWithDao(IRegistrationDao activeDao, long registrationId) {
+        Registration registration = activeDao.findById(registrationId);
         if (registration == null) {
             throw new IllegalArgumentException("Registrace id=" + registrationId + " neexistuje.");
         }
@@ -84,20 +117,35 @@ public class RegistrationService {
         }
         registration.setPaid(true);
         registration.setStatus(RegistrationStatus.CONFIRMED);
-        registrationDao.save(registration);
+        activeDao.save(registration);
     }
 
     public void cancel(long registrationId) {
-        Registration registration = registrationDao.findById(registrationId);
+        if (unitOfWorkFactory != null) {
+            try (IUnitOfWork unitOfWork = unitOfWorkFactory.createUnitOfWork()) {
+                cancelWithDao(unitOfWork.createRegistrationDao(), registrationId);
+                unitOfWork.commit();
+                return;
+            }
+        }
+        cancelWithDao(registrationDao, registrationId);
+    }
+
+    private void cancelWithDao(IRegistrationDao activeDao, long registrationId) {
+        Registration registration = activeDao.findById(registrationId);
         if (registration == null) {
             throw new IllegalArgumentException("Registrace id=" + registrationId + " neexistuje.");
         }
         registration.setStatus(RegistrationStatus.CANCELLED);
-        registrationDao.save(registration);
+        activeDao.save(registration);
     }
 
     public long nextId() {
-        return registrationDao.findAll().stream()
+        return nextId(registrationDao);
+    }
+
+    private long nextId(IRegistrationDao activeDao) {
+        return activeDao.findAll().stream()
                 .mapToLong(Registration::getId)
                 .max()
                 .orElse(0L) + 1;

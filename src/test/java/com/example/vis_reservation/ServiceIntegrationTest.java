@@ -4,8 +4,11 @@ import com.example.vis_reservation.data.connector.GlobalConnector;
 import com.example.vis_reservation.data.connector.SQLConnector;
 import com.example.vis_reservation.data.db.Database;
 import com.example.vis_reservation.data.db.Storage;
+import com.example.vis_reservation.data.unitofwork.IUnitOfWork;
+import com.example.vis_reservation.data.unitofwork.IUnitOfWorkFactory;
 import com.example.vis_reservation.domain.Competition;
 import com.example.vis_reservation.domain.Competitor;
+import com.example.vis_reservation.domain.Organizer;
 import com.example.vis_reservation.domain.Penalty;
 import com.example.vis_reservation.domain.RegistrationStatus;
 import com.example.vis_reservation.domain.Result;
@@ -38,6 +41,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -48,9 +53,9 @@ class ServiceIntegrationTest {
 
     @BeforeEach
     void setUp() throws SQLException {
-        Connection connection = DriverManager.getConnection(
-                "jdbc:h2:mem:vis_test_" + System.nanoTime() + ";DB_CLOSE_DELAY=-1", "sa", "");
-        database = Database.fromConnection(connection);
+        String url = "jdbc:h2:mem:vis_test_" + System.nanoTime() + ";DB_CLOSE_DELAY=-1";
+        database = Database.forUrl(url, "sa", "");
+        database.init();
         Storage storage = new Storage(database);
         storage.dropTables();
         storage.createTables();
@@ -262,5 +267,33 @@ class ServiceIntegrationTest {
         } finally {
             legacyDatabase.close();
         }
+    }
+
+    @Test
+    void sqlUnitOfWorkCommitsRollsBackAndTracksIdentityMap() {
+        IUnitOfWorkFactory factory = connector.getUnitOfWorkFactory();
+        assertNotNull(factory);
+
+        // Rollback zahodí nepotvrzené změny.
+        try (IUnitOfWork uow = factory.createUnitOfWork()) {
+            uow.createOrganizerDao().save(new Organizer(900, "Zahozený klub",
+                    "rollback@klub.cz", null));
+            assertNotNull(uow.createOrganizerDao().findById(900));
+            uow.rollback();
+        }
+        assertNull(connector.createOrganizerDao().findById(900));
+
+        // Commit uloží změny a Identity Map vrací v rámci UoW tutéž instanci.
+        try (IUnitOfWork uow = factory.createUnitOfWork()) {
+            uow.createOrganizerDao().save(new Organizer(901, "Potvrzený klub",
+                    "commit@klub.cz", "+420 777 888 999"));
+            Organizer first = uow.createOrganizerDao().findById(901);
+            Organizer second = uow.createOrganizerDao().findById(901);
+            assertNotNull(first);
+            assertSame(first, second);
+            assertSame(first, uow.getIdentityMap().get(Organizer.class, 901, () -> null));
+            uow.commit();
+        }
+        assertNotNull(connector.createOrganizerDao().findById(901));
     }
 }

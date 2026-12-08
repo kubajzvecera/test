@@ -42,7 +42,7 @@ public class LoginController {
     private AuthService authService;
     private Consumer<User> onUserStateChanged;
 
-    public void setAuthService(AuthService authService) {
+    public void setServices(AuthService authService) {
         this.authService = authService;
         updateView();
     }

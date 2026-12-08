@@ -8,6 +8,9 @@ import com.example.vis_reservation.data.connector.TextConnector;
 import com.example.vis_reservation.data.db.CsvStorage;
 import com.example.vis_reservation.data.db.Database;
 import com.example.vis_reservation.data.db.Storage;
+import com.example.vis_reservation.data.unitofwork.IUnitOfWorkFactory;
+import com.example.vis_reservation.data.unitofwork.SqlUnitOfWorkFactory;
+import com.example.vis_reservation.data.unitofwork.TextUnitOfWorkFactory;
 import com.example.vis_reservation.domain.service.AuthService;
 import com.example.vis_reservation.domain.service.CategoryService;
 import com.example.vis_reservation.domain.service.CompetitionService;
@@ -33,15 +36,17 @@ public class HelloApplication extends Application {
         String storageType = AppConfig.getStorageType();
 
         IDataConnection dataConnection;
+        IUnitOfWorkFactory unitOfWorkFactory;
         if ("csv".equals(storageType)) {
             TextConnector textConnector = new TextConnector();
             CsvStorage csvStorage = new CsvStorage(textConnector);
             csvStorage.createTables();
             csvStorage.seedData();
             dataConnection = textConnector;
+            unitOfWorkFactory = new TextUnitOfWorkFactory(textConnector.getContext().getStore());
         } else {
+            Database database = Database.getInstance();
             try {
-                Database database = Database.getInstance();
                 database.init();
                 Storage storage = new Storage(database);
                 storage.createTables();
@@ -50,10 +55,11 @@ public class HelloApplication extends Application {
             } catch (SQLException e) {
                 throw new IOException("Nepodařilo se inicializovat databázi", e);
             }
-            dataConnection = new SQLConnector(Database.getInstance());
+            dataConnection = new SQLConnector(database);
+            unitOfWorkFactory = new SqlUnitOfWorkFactory(database);
         }
 
-        GlobalConnector connector = new GlobalConnector(dataConnection);
+        GlobalConnector connector = new GlobalConnector(dataConnection, unitOfWorkFactory);
         AuthService authService = connector.createAuthService();
 
         CompetitionService competitionService = connector.createCompetitionService();
@@ -79,7 +85,7 @@ public class HelloApplication extends Application {
         CompetitorsController competitorsController =
                 (CompetitorsController) fxmlLoader.getNamespace().get("competitorsViewController");
 
-        loginController.setAuthService(authService);
+        loginController.setServices(authService);
         competitionsController.setServices(competitionService, organizerService, authService);
         registrationsController.setServices(registrationService, competitionService,
                 competitorService, authService);

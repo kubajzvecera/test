@@ -25,17 +25,27 @@ public final class TextUnitOfWork implements IUnitOfWork {
     private final CsvStore store;
     private final TextConnector connector;
     private final IdentityMap identityMap = new IdentityMap();
+    private final Runnable onCommit;
 
     public TextUnitOfWork() {
         this(AppConfig.getCsvDir());
     }
 
     public TextUnitOfWork(Path directory) {
-        this(new CsvStore(directory, true));
+        this(new CsvStore(directory, true), null);
+    }
+
+    public TextUnitOfWork(Path directory, Runnable onCommit) {
+        this(new CsvStore(directory, true), onCommit);
     }
 
     public TextUnitOfWork(CsvStore store) {
+        this(store, null);
+    }
+
+    public TextUnitOfWork(CsvStore store, Runnable onCommit) {
         this.store = store;
+        this.onCommit = onCommit;
         // Sdílená Identity Map musí být předána i CSV DAO, jinak by
         // Unit of Work vracel různé instance stejné entity.
         this.connector = new TextConnector(store, identityMap);
@@ -94,6 +104,9 @@ public final class TextUnitOfWork implements IUnitOfWork {
     @Override
     public void commit() {
         store.commit();
+        if (onCommit != null) {
+            onCommit.run();
+        }
     }
 
     @Override

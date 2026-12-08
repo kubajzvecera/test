@@ -26,15 +26,28 @@ public final class Database {
     private static Server server;
 
     private final boolean scoped;
+    private final String jdbcUrl;
+    private final String dbUser;
+    private final String dbPassword;
     private Connection connection;
 
     private Database() {
+        this(null, null, null);
+    }
+
+    private Database(String jdbcUrl, String dbUser, String dbPassword) {
         this.scoped = false;
+        this.jdbcUrl = jdbcUrl;
+        this.dbUser = dbUser;
+        this.dbPassword = dbPassword;
     }
 
     private Database(Connection connection) {
         this.connection = connection;
         this.scoped = true;
+        this.jdbcUrl = null;
+        this.dbUser = null;
+        this.dbPassword = null;
     }
 
     public static synchronized Database getInstance() {
@@ -42,6 +55,10 @@ public final class Database {
             instance = new Database();
         }
         return instance;
+    }
+
+    public static Database forUrl(String jdbcUrl, String dbUser, String dbPassword) {
+        return new Database(jdbcUrl, dbUser, dbPassword);
     }
 
     public static Database fromConnection(Connection connection) {
@@ -71,8 +88,10 @@ public final class Database {
         } catch (ClassNotFoundException e) {
             throw new SQLException("H2 driver not found", e);
         }
-        return DriverManager.getConnection(
-                AppConfig.getDbUrl(), AppConfig.getDbUser(), AppConfig.getDbPassword());
+        String url = jdbcUrl != null ? jdbcUrl : AppConfig.getDbUrl();
+        String user = dbUser != null ? dbUser : AppConfig.getDbUser();
+        String password = dbPassword != null ? dbPassword : AppConfig.getDbPassword();
+        return DriverManager.getConnection(url, user, password);
     }
 
     public int update(String sql, Object... params) throws SQLException {

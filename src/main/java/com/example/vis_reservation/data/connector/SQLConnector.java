@@ -43,6 +43,10 @@ public class SQLConnector implements IDataConnection {
         this.identityMap = identityMap;
     }
 
+    public Database getDatabase() {
+        return database;
+    }
+
     @Override
     public ICompetitorDao createCompetitorDao() {
         return new CompetitorSqlDao(database, identityMap);

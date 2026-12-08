@@ -2,6 +2,8 @@ package com.example.vis_reservation.domain.service;
 
 import com.example.vis_reservation.data.dao.IResultDao;
 import com.example.vis_reservation.data.dao.ISolveDao;
+import com.example.vis_reservation.data.unitofwork.IUnitOfWork;
+import com.example.vis_reservation.data.unitofwork.IUnitOfWorkFactory;
 import com.example.vis_reservation.domain.Competitor;
 import com.example.vis_reservation.domain.Result;
 import com.example.vis_reservation.domain.Round;
@@ -16,10 +18,17 @@ public class ResultService {
 
     private final IResultDao resultDao;
     private final ISolveDao solveDao;
+    private final IUnitOfWorkFactory unitOfWorkFactory;
 
     public ResultService(IResultDao resultDao, ISolveDao solveDao) {
+        this(resultDao, solveDao, null);
+    }
+
+    public ResultService(IResultDao resultDao, ISolveDao solveDao,
+                         IUnitOfWorkFactory unitOfWorkFactory) {
         this.resultDao = resultDao;
         this.solveDao = solveDao;
+        this.unitOfWorkFactory = unitOfWorkFactory;
     }
 
     public List<Result> getByRound(long roundId) {
@@ -31,14 +40,31 @@ public class ResultService {
     }
 
     /**
-     * Spočítá výsledky a pořadí pro zadané kolo a uloží je.
+     * Spočítá výsledky a pořadí pro zadané kolo a uloží je v rámci jedné
+     * transakce (Unit of Work), aby smazání starých a zápis nových výsledků
+     * proběhly atomicky.
      */
     public List<Result> computeForRound(Round round) {
         if (round == null) {
             throw new IllegalArgumentException("Kolo nesmí být prázdné.");
         }
 
-        List<Solve> solves = solveDao.findByRoundId(round.getId());
+        if (unitOfWorkFactory != null) {
+            try (IUnitOfWork unitOfWork = unitOfWorkFactory.createUnitOfWork()) {
+                List<Result> results = computeAndSave(
+                        round,
+                        unitOfWork.createSolveDao(),
+                        unitOfWork.createResultDao());
+                unitOfWork.commit();
+                return results;
+            }
+        }
+        return computeAndSave(round, solveDao, resultDao);
+    }
+
+    private List<Result> computeAndSave(Round round, ISolveDao activeSolveDao,
+                                        IResultDao activeResultDao) {
+        List<Solve> solves = activeSolveDao.findByRoundId(round.getId());
         Map<Long, Competitor> competitors = new LinkedHashMap<>();
         Map<Long, List<Solve>> byCompetitor = new LinkedHashMap<>();
 
@@ -85,14 +111,14 @@ public class ResultService {
             return compareNullable(a.getBestTimeMs(), b.getBestTimeMs());
         });
 
-        resultDao.deleteByRoundId(round.getId());
+        activeResultDao.deleteByRoundId(round.getId());
 
-        long nextId = nextResultId();
+        long nextId = nextResultId(activeResultDao);
         for (int i = 0; i < results.size(); i++) {
             Result result = results.get(i);
             result.setId(nextId++);
             result.setRank(i + 1);
-            resultDao.save(result);
+            activeResultDao.save(result);
         }
         return results;
     }
@@ -140,8 +166,8 @@ public class ResultService {
         return a.compareTo(b);
     }
 
-    private long nextResultId() {
-        return resultDao.findAll().stream()
+    private long nextResultId(IResultDao activeResultDao) {
+        return activeResultDao.findAll().stream()
                 .mapToLong(Result::getId)
                 .max()
                 .orElse(0L) + 1;

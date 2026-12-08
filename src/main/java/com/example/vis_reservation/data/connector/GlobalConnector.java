@@ -9,6 +9,9 @@ import com.example.vis_reservation.data.dao.IResultDao;
 import com.example.vis_reservation.data.dao.IRoundDao;
 import com.example.vis_reservation.data.dao.ISolveDao;
 import com.example.vis_reservation.data.dao.IUserDao;
+import com.example.vis_reservation.data.unitofwork.IUnitOfWorkFactory;
+import com.example.vis_reservation.data.unitofwork.SqlUnitOfWorkFactory;
+import com.example.vis_reservation.data.unitofwork.TextUnitOfWorkFactory;
 import com.example.vis_reservation.domain.service.AuthService;
 import com.example.vis_reservation.domain.service.CategoryService;
 import com.example.vis_reservation.domain.service.CompetitionService;
@@ -26,17 +29,38 @@ import com.example.vis_reservation.domain.service.SolveService;
 public class GlobalConnector {
 
     private IDataConnection connection;
+    private IUnitOfWorkFactory unitOfWorkFactory;
 
     public GlobalConnector(IDataConnection connection) {
+        this(connection, defaultUnitOfWorkFactory(connection));
+    }
+
+    public GlobalConnector(IDataConnection connection, IUnitOfWorkFactory unitOfWorkFactory) {
         this.connection = connection;
+        this.unitOfWorkFactory = unitOfWorkFactory;
+    }
+
+    private static IUnitOfWorkFactory defaultUnitOfWorkFactory(IDataConnection connection) {
+        if (connection instanceof SQLConnector sqlConnector) {
+            return new SqlUnitOfWorkFactory(sqlConnector.getDatabase());
+        }
+        if (connection instanceof TextConnector textConnector) {
+            return new TextUnitOfWorkFactory(textConnector.getContext().getStore());
+        }
+        return null;
     }
 
     public IDataConnection getDataConnection() {
         return connection;
     }
 
+    public IUnitOfWorkFactory getUnitOfWorkFactory() {
+        return unitOfWorkFactory;
+    }
+
     public void setDataConnection(IDataConnection connection) {
         this.connection = connection;
+        this.unitOfWorkFactory = defaultUnitOfWorkFactory(connection);
     }
 
     public ICompetitorDao createCompetitorDao() {
@@ -92,7 +116,7 @@ public class GlobalConnector {
     }
 
     public RegistrationService createRegistrationService() {
-        return new RegistrationService(createRegistrationDao());
+        return new RegistrationService(createRegistrationDao(), unitOfWorkFactory);
     }
 
     public RoundService createRoundService() {
@@ -104,7 +128,7 @@ public class GlobalConnector {
     }
 
     public ResultService createResultService() {
-        return new ResultService(createResultDao(), createSolveDao());
+        return new ResultService(createResultDao(), createSolveDao(), unitOfWorkFactory);
     }
 
     public AuthService createAuthService() {

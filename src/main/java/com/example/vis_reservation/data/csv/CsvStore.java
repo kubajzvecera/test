@@ -93,6 +93,10 @@ public final class CsvStore {
         dirty.clear();
     }
 
+    public synchronized void clearCache() {
+        tables.clear();
+    }
+
     public synchronized void close() {
         if (buffered) {
             rollback();
