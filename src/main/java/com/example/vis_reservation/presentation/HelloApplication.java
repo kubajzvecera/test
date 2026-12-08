@@ -95,12 +95,10 @@ public class HelloApplication extends Application {
         competitorsController.setServices(competitorService, authService);
 
         // Observer: po přihlášení/odhlášení se překreslí všechny taby a role.
-        loginController.setOnUserStateChanged(user -> {
-            competitionsController.refresh();
-            registrationsController.refresh();
-            resultsController.refresh();
-            competitorsController.refresh();
-        });
+        loginController.addUserStateListener(competitionsController::refresh);
+        loginController.addUserStateListener(registrationsController::refresh);
+        loginController.addUserStateListener(resultsController::refresh);
+        loginController.addUserStateListener(competitorsController::refresh);
 
         TabPane tabPane = (TabPane) fxmlLoader.getNamespace().get("mainTabPane");
         tabPane.getSelectionModel().selectedItemProperty().addListener(

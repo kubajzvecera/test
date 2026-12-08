@@ -1,6 +1,10 @@
 flowchart LR
-  Admin["👑 Administrátor"]
+  Guest["👥 Nepřihlášený uživatel"]
   Competitor["👤 Soutěžící"]
+  Admin["👑 Administrátor"]
+
+  Competitor -- "dědí" --> Guest
+  Admin -- "dědí" --> Competitor
 
   subgraph M2["Správa soutěží"]
     UC06([06 Vytvoření soutěže])
@@ -13,10 +17,9 @@ flowchart LR
     UC19([19 Správa organizátorů])
   end
 
+  Guest --> UC08
   Admin --> UC06
   Admin --> UC07
-  Admin --> UC08
-  Competitor --> UC08
   Admin --> UC18
   Admin --> UC19
 

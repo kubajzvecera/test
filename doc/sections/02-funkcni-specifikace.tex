@@ -51,6 +51,13 @@
 
 \subsection{Use case model}
 
+V systému vystupují tři aktéři v hierarchii dědičnosti:
+\textbf{Nepřihlášený uživatel} (prohlížení veřejných seznamů a přihlášení),
+\textbf{Soutěžící} (dědí oprávnění nepřihlášeného uživatele a přidává
+registraci, zrušení vlastní registrace a odhlášení) a
+\textbf{Administrátor} (dědí oprávnění soutěžícího a přidává správu soutěží,
+soutěžících, potvrzování plateb, zadávání pokusů a výpočet výsledků).
+
 \diagram{ucty}{0.75}{Use case diagram -- účty a přístup}
 
 \diagram{soutezici}{0.75}{Use case diagram -- správa soutěžících}
@@ -63,7 +70,7 @@
 
 \subsection{UC01 -- Přihlášení uživatele}
 \begin{itemize}
-  \item \textbf{Aktéři:} Administrátor, Soutěžící.
+  \item \textbf{Aktéři:} Nepřihlášený uživatel.
   \item \textbf{Předpoklady:} Uživatel má vytvořený účet.
   \item \textbf{Hlavní tok:}
     \begin{enumerate}
@@ -187,7 +194,7 @@
 
 \subsection{UC17 -- Zobrazení výsledků a pořadí}
 \begin{itemize}
-  \item \textbf{Aktéři:} Administrátor, Soutěžící.
+  \item \textbf{Aktéři:} Nepřihlášený uživatel, Soutěžící, Administrátor.
   \item \textbf{Hlavní tok:}
     \begin{enumerate}
       \item Uživatel vybere soutěž a kolo.

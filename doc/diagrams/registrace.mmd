@@ -1,6 +1,10 @@
 flowchart LR
+  Guest["👥 Nepřihlášený uživatel"]
   Competitor["👤 Soutěžící"]
   Admin["👑 Administrátor"]
+
+  Competitor -- "dědí" --> Guest
+  Admin -- "dědí" --> Competitor
 
   subgraph M["Modul: Registrace"]
     UC09([09 Registrace na soutěž])
@@ -9,11 +13,9 @@ flowchart LR
     UC12([12 Výpis registrací])
   end
 
+  Guest --> UC12
   Competitor --> UC09
   Competitor --> UC11
-  Competitor --> UC12
   Admin --> UC10
-  Admin --> UC11
-  Admin --> UC12
 
   UC10 -. "rozšiřuje" .-> UC09

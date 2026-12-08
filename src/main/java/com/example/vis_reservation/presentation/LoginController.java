@@ -11,7 +11,8 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
-import java.util.function.Consumer;
+import java.util.ArrayList;
+import java.util.List;
 
 public class LoginController {
 
@@ -40,15 +41,23 @@ public class LoginController {
     private Label statusLabel;
 
     private AuthService authService;
-    private Consumer<User> onUserStateChanged;
+    private final List<UserStateListener> userStateListeners = new ArrayList<>();
 
     public void setServices(AuthService authService) {
         this.authService = authService;
         updateView();
     }
 
-    public void setOnUserStateChanged(Consumer<User> onUserStateChanged) {
-        this.onUserStateChanged = onUserStateChanged;
+    public void addUserStateListener(UserStateListener listener) {
+        if (listener != null) {
+            userStateListeners.add(listener);
+        }
+    }
+
+    private void notifyUserStateChanged() {
+        for (UserStateListener listener : userStateListeners) {
+            listener.onUserStateChanged();
+        }
     }
 
     @FXML
@@ -71,9 +80,7 @@ public class LoginController {
             statusLabel.setText("Přihlášení proběhlo úspěšně. Vítejte, " + user.getUsername() + "!");
             passwordField.clear();
             updateView();
-            if (onUserStateChanged != null) {
-                onUserStateChanged.accept(user);
-            }
+            notifyUserStateChanged();
         } catch (AuthenticationException e) {
             statusLabel.setText("Chyba přihlášení: " + e.getMessage());
         } catch (RuntimeException e) {
@@ -90,9 +97,7 @@ public class LoginController {
         }
         statusLabel.setText("Byli jste úspěšně odhlášeni.");
         updateView();
-        if (onUserStateChanged != null) {
-            onUserStateChanged.accept(null);
-        }
+        notifyUserStateChanged();
     }
 
     public void updateView() {

@@ -1,6 +1,10 @@
 flowchart LR
-  Admin["👑 Administrátor"]
+  Guest["👥 Nepřihlášený uživatel"]
   Competitor["👤 Soutěžící"]
+  Admin["👑 Administrátor"]
+
+  Competitor -- "dědí" --> Guest
+  Admin -- "dědí" --> Competitor
 
   subgraph M["Modul: Kola a výsledky"]
     UC13([13 Vytvoření kola])
@@ -10,12 +14,11 @@ flowchart LR
     UC17([17 Zobrazení výsledků a pořadí])
   end
 
+  Guest --> UC17
   Admin --> UC13
   Admin --> UC14
   Admin --> UC15
   Admin --> UC16
-  Admin --> UC17
-  Competitor --> UC17
 
   UC16 -. "čte pokusy" .-> UC14
   UC17 -. "čte výsledky" .-> UC16
