@@ -22,10 +22,6 @@ import com.example.vis_reservation.domain.service.ResultService;
 import com.example.vis_reservation.domain.service.RoundService;
 import com.example.vis_reservation.domain.service.SolveService;
 
-/**
- * Facade nad datovym pripojenim. Sdruzuje vytvareni DAO a sluzeb na jednom
- * miste, aby prezentacni vrstva neznamala konkretni implementaci uloziste.
- */
 public class GlobalConnector {
 
     private IDataConnection connection;

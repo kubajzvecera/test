@@ -106,10 +106,6 @@ public class ResultsController {
     private final ObservableList<Solve> solves = FXCollections.observableArrayList();
     private final ObservableList<Result> results = FXCollections.observableArrayList();
 
-    /**
-     * Počet uložených výsledků v aktuálním kole. Používá se pro zobrazení
-     * reálného pořadí typu "2. z 5" i tomu, kdo vidí jen svůj vlastní řádek.
-     */
     private int resultParticipantCount;
 
     private CompetitionService competitionService;
@@ -333,8 +329,6 @@ public class ResultsController {
                 .thenComparingInt(Solve::getAttemptNumber));
         solves.setAll(roundSolves);
 
-        // Pořadí se vždy bere z výsledků celého kola. Závodník sice vidí jen
-        // svůj řádek, ale pořadí musí odpovídat všem soutěžícím.
         List<Result> allRoundResults = new ArrayList<>(
                 resultService.getByRound(round.getId()));
         resultParticipantCount = allRoundResults.size();

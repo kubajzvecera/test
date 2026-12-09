@@ -14,7 +14,6 @@ public class IdentityMap {
         map.put(new Key(type, id), value);
     }
 
-    // vrati vec z mapy, kdyz tam neni, nacte ji a ulozi
     public <T> T get(Class<T> type, long id, Supplier<T> loader) {
         T value =  (T) map.get(new Key(type, id));
         if (value == null) {
@@ -25,6 +24,5 @@ public class IdentityMap {
         }
         return value;
     }
-
 
 }

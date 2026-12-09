@@ -119,14 +119,14 @@ public final class SqlUnitOfWork implements IUnitOfWork {
             try {
                 connection.rollback();
             } catch (SQLException e) {
-                // connection se stejne zavre
+
             }
         }
 
         try {
             connection.close();
         } catch (SQLException e) {
-            // spojeni uz je zavrene
+
         }
     }
 }

@@ -274,7 +274,6 @@ class ServiceIntegrationTest {
         IUnitOfWorkFactory factory = connector.getUnitOfWorkFactory();
         assertNotNull(factory);
 
-        // Rollback zahodí nepotvrzené změny.
         try (IUnitOfWork uow = factory.createUnitOfWork()) {
             uow.createOrganizerDao().save(new Organizer(900, "Zahozený klub",
                     "rollback@klub.cz", null));
@@ -283,7 +282,6 @@ class ServiceIntegrationTest {
         }
         assertNull(connector.createOrganizerDao().findById(900));
 
-        // Commit uloží změny a Identity Map vrací v rámci UoW tutéž instanci.
         try (IUnitOfWork uow = factory.createUnitOfWork()) {
             uow.createOrganizerDao().save(new Organizer(901, "Potvrzený klub",
                     "commit@klub.cz", "+420 777 888 999"));

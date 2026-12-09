@@ -131,7 +131,7 @@ public final class Database {
             try {
                 connection.close();
             } catch (SQLException e) {
-                // ignore
+
             }
             connection = null;
         }

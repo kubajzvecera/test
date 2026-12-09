@@ -16,10 +16,6 @@ import com.example.vis_reservation.data.identitymap.IdentityMap;
 
 import java.nio.file.Path;
 
-/**
- * CSV varianta datového připojení. Všechny DAO sdílejí jeden
- * {@link CsvStore}; změny se zapisují přímo do souborů.
- */
 public class TextConnector implements IDataConnection {
 
     private final CsvDataContext context;

@@ -94,7 +94,6 @@ public class HelloApplication extends Application {
                 categoryService, authService);
         competitorsController.setServices(competitorService, authService);
 
-        // Observer: po přihlášení/odhlášení se překreslí všechny taby a role.
         loginController.addUserStateListener(competitionsController::refresh);
         loginController.addUserStateListener(registrationsController::refresh);
         loginController.addUserStateListener(resultsController::refresh);
@@ -112,7 +111,7 @@ public class HelloApplication extends Application {
                         case "resultsTab" -> resultsController.refresh();
                         case "competitorsTab" -> competitorsController.refresh();
                         default -> {
-                            // Přihlašovací tab nevyžaduje obnovení dat.
+
                         }
                     }
                 });

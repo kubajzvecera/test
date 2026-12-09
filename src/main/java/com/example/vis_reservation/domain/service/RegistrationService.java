@@ -75,8 +75,7 @@ public class RegistrationService {
         }
 
         if (existing != null) {
-            // Zrušenou registraci znovu aktivujeme, aby zůstala unikátní
-            // dvojice (soutěž, soutěžící).
+
             existing.setRegistrationDateTime(LocalDateTime.now());
             existing.setStatus(RegistrationStatus.PENDING);
             existing.setPaid(false);

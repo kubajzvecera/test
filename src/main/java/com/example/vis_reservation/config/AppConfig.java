@@ -26,10 +26,6 @@ public final class AppConfig {
         return getProperty("db.password", "");
     }
 
-    /**
-     * Typ uloziste: "sql" (H2) nebo "csv" (textove soubory).
-     * Vychozi hodnota je "sql".
-     */
     public static String getStorageType() {
         String value = getProperty("storage.type", "sql").trim().toLowerCase();
         if (!value.equals("sql") && !value.equals("csv")) {
@@ -39,9 +35,6 @@ public final class AppConfig {
         return value;
     }
 
-    /**
-     * Adresar pro CSV soubory. Vychozi hodnota je "data".
-     */
     public static Path getCsvDir() {
         return Path.of(getProperty("csv.dir", "data"));
     }

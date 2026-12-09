@@ -8,13 +8,6 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Přístup k sadě CSV souborů v jednom adresáři.
- *
- * <p>V přímém režimu se každá změna zapíše hned. V bufferovaném režimu
- * (Unit of Work) se změny drží v paměti a zapíší se až při {@link #commit()};
- * {@link #rollback()} buffer zahodí.</p>
- */
 public final class CsvStore {
 
     private final Path directory;
@@ -50,9 +43,6 @@ public final class CsvStore {
         return table;
     }
 
-    /**
-     * Vytvoří soubor s hlavičkou, pokud ještě neexistuje.
-     */
     public synchronized void ensureTable(String name) {
         Path file = file(name);
         if (Files.exists(file)) {
@@ -67,9 +57,6 @@ public final class CsvStore {
         }
     }
 
-    /**
-     * Označí tabulku jako změněnou. V přímém režimu ji hned zapíše.
-     */
     public synchronized void save(String name) {
         if (buffered) {
             dirty.add(name);
@@ -85,9 +72,6 @@ public final class CsvStore {
         dirty.clear();
     }
 
-    /**
-     * Zahodí rozpracované změny. Již zapsané soubory se nemění.
-     */
     public synchronized void rollback() {
         tables.clear();
         dirty.clear();

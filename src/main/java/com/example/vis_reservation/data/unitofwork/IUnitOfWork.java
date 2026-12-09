@@ -5,7 +5,6 @@ import com.example.vis_reservation.data.identitymap.IdentityMap;
 
 public interface IUnitOfWork extends IDataConnection, AutoCloseable {
 
-    // identity map plati jen v ramci tohoto use case (jednoho Unit of Work)
     IdentityMap getIdentityMap();
 
     void commit();

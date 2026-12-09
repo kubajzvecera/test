@@ -39,11 +39,6 @@ public class ResultService {
         return resultDao.findAll();
     }
 
-    /**
-     * Spočítá výsledky a pořadí pro zadané kolo a uloží je v rámci jedné
-     * transakce (Unit of Work), aby smazání starých a zápis nových výsledků
-     * proběhly atomicky.
-     */
     public List<Result> computeForRound(Round round) {
         if (round == null) {
             throw new IllegalArgumentException("Kolo nesmí být prázdné.");
@@ -128,11 +123,10 @@ public class ResultService {
         boolean mo3 = "mo3".equalsIgnoreCase(format);
 
         if (mo3) {
-            // Mo3 se pocita jen tehdy, kdyz jsou vsechny tri pokusy platne.
+
             return validTimes.size() == 3 ? mean(validTimes) : null;
         }
 
-        // Avg5: pri jednom DNF se odebira nejlepsi cas a DNF, prumer je ze tri.
         if (attemptCount != 5) {
             return null;
         }

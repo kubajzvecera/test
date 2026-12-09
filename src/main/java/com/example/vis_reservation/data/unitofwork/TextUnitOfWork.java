@@ -16,10 +16,6 @@ import com.example.vis_reservation.data.identitymap.IdentityMap;
 
 import java.nio.file.Path;
 
-/**
- * CSV Unit of Work. Změny se drží v paměťovém bufferu a zapisují se
- * až při {@link #commit()}. {@link #rollback()} buffer zahodí.
- */
 public final class TextUnitOfWork implements IUnitOfWork {
 
     private final CsvStore store;
@@ -46,8 +42,7 @@ public final class TextUnitOfWork implements IUnitOfWork {
     public TextUnitOfWork(CsvStore store, Runnable onCommit) {
         this.store = store;
         this.onCommit = onCommit;
-        // Sdílená Identity Map musí být předána i CSV DAO, jinak by
-        // Unit of Work vracel různé instance stejné entity.
+
         this.connector = new TextConnector(store, identityMap);
     }
 

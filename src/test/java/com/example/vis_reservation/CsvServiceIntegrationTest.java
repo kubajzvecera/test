@@ -122,7 +122,6 @@ class CsvServiceIntegrationTest {
         assertEquals(11_000, results.get(0).getAverageTimeMs());
         assertEquals(9_000, results.get(0).getBestTimeMs());
 
-        // Nové připojení simuluje restart aplikace: data musí být v souborech.
         GlobalConnector restarted = new GlobalConnector(new TextConnector(directory));
         Competitor persisted = restarted.createCompetitorService()
                 .getByWcaId("2026CSV001");
@@ -145,12 +144,10 @@ class CsvServiceIntegrationTest {
         try {
             unitOfWork.createOrganizerDao().save(organizer);
 
-            // Před commitem jiné připojení změnu nevidí (buffer v paměti).
             assertNull(new TextConnector(directory).createOrganizerDao().findById(999));
             Organizer loaded = unitOfWork.createOrganizerDao().findById(999);
             assertNotNull(loaded);
 
-            // Identity Map vrací v rámci Unit of Work stále stejnou instanci.
             assertSame(loaded, unitOfWork.createOrganizerDao().findById(999));
             assertSame(loaded, unitOfWork.getIdentityMap()
                     .get(Organizer.class, 999, () -> null));

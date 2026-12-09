@@ -2,10 +2,6 @@ package com.example.vis_reservation.data.csv;
 
 import java.util.List;
 
-/**
- * Názvy CSV souborů a jejich hlavičky. Drží se na jednom místě, aby se
- * DAO a inicializace úložiště nerozešly.
- */
 public final class CsvSchema {
 
     public static final String ORGANIZER = "organizer";

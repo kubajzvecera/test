@@ -4,9 +4,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-/**
- * Převody hodnot z CSV řádku. Prázdný řetězec znamená NULL.
- */
 public final class CsvValues {
 
     private CsvValues() {

@@ -18,10 +18,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Ukázková data společná pro SQL i CSV úložiště. ID jsou pevná, aby se
- * obě úložiště dala snadno porovnat a testovat.
- */
 public final class SeedData {
 
     private static final List<Organizer> ORGANIZERS = List.of(

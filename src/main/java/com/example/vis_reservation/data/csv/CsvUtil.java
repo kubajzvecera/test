@@ -3,10 +3,6 @@ package com.example.vis_reservation.data.csv;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Pomocné metody pro CSV: parsování a formátování jednoho řádku.
- * Podporuje uvozovky, zdvojené uvozovky a čárky uvnitř hodnot.
- */
 public final class CsvUtil {
 
     private CsvUtil() {

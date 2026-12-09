@@ -16,12 +16,6 @@ import com.example.vis_reservation.domain.User;
 
 import java.sql.SQLException;
 
-/**
- * Zakladni databazove schema a seed data pro SQL (H2) uloziste.
- *
- * <p>Storage zamerne neobsahuje business logiku. Jen pripravi tabulky a
- * ukazkova data, se kterymi pak pracuji DAO a sluzby.</p>
- */
 public class Storage {
 
     private final Database database;
@@ -30,10 +24,6 @@ public class Storage {
         this.database = database;
     }
 
-    /**
-     * Odstrani vsechny tabulky. Pouziva se hlavne v testech a pri cistem
-     * spusteni aplikace.
-     */
     public void dropTables() throws SQLException {
         database.update("DROP TABLE IF EXISTS RESULT CASCADE");
         database.update("DROP TABLE IF EXISTS SOLVE CASCADE");
@@ -48,11 +38,6 @@ public class Storage {
         dropLegacyTables();
     }
 
-    /**
-     * Vytvori tabulky, pokud jeste neexistuji. Zaroven odstrani tabulky
-     * stare sablony (Item/Order/Customer/Address), aby se novy model
-     * nepletl se starym.
-     */
     public void createTables() throws SQLException {
         dropLegacyTables();
 
@@ -174,9 +159,6 @@ public class Storage {
         );
     }
 
-    /**
-     * Vlozi ukazkova data, jen pokud je dana tabulka prazdna.
-     */
     public void seedData() throws SQLException {
         seedOrganizers();
         seedCompetitors();
@@ -380,7 +362,6 @@ public class Storage {
         database.update("DROP TABLE IF EXISTS SHOPPING_CART CASCADE");
         database.update("DROP TABLE IF EXISTS ORDERS CASCADE");
 
-        // Stara sablona mela APP_USER s customer_id misto competitor_id.
         if (!hasColumn("APP_USER", "COMPETITOR_ID")) {
             database.update("DROP TABLE IF EXISTS APP_USER CASCADE");
         }

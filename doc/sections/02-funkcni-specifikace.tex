@@ -4,49 +4,49 @@
 
 \subsubsection*{Účty a přístup}
 \begin{itemize}
-  \item 01 -- Přihlášení uživatele
-  \item 02 -- Odhlášení uživatele
+  \item UC01 -- Přihlášení uživatele
+  \item UC02 -- Odhlášení uživatele
 \end{itemize}
 
 \subsubsection*{Správa soutěžících}
 \begin{itemize}
-  \item 03 -- Vytvoření soutěžícího
-  \item 04 -- Úprava soutěžícího
-  \item 05 -- Výpis soutěžících
+  \item UC03 -- Vytvoření soutěžícího
+  \item UC04 -- Úprava soutěžícího
+  \item UC05 -- Výpis soutěžících
 \end{itemize}
 
 \subsubsection*{Správa soutěží}
 \begin{itemize}
-  \item 06 -- Vytvoření soutěže
-  \item 07 -- Úprava soutěže
-  \item 08 -- Výpis soutěží
+  \item UC06 -- Vytvoření soutěže
+  \item UC07 -- Úprava soutěže
+  \item UC08 -- Výpis soutěží
 \end{itemize}
 
 \subsubsection*{Registrace}
 \begin{itemize}
-  \item 09 -- Registrace soutěžícího na soutěž
-  \item 10 -- Potvrzení a zaplacení registrace
-  \item 11 -- Zrušení registrace
-  \item 12 -- Výpis registrací
+  \item UC09 -- Registrace soutěžícího na soutěž
+  \item UC10 -- Potvrzení a zaplacení registrace
+  \item UC11 -- Zrušení registrace
+  \item UC12 -- Výpis registrací
 \end{itemize}
 
 \subsubsection*{Kola a časy}
 \begin{itemize}
-  \item 13 -- Vytvoření kola
-  \item 14 -- Zápis pokusu (solve)
-  \item 15 -- Úprava nebo smazání pokusu
+  \item UC13 -- Vytvoření kola
+  \item UC14 -- Zápis pokusu (solve)
+  \item UC15 -- Úprava nebo smazání pokusu
 \end{itemize}
 
 \subsubsection*{Výsledky}
 \begin{itemize}
-  \item 16 -- Výpočet výsledků kola
-  \item 17 -- Zobrazení výsledků a pořadí
+  \item UC16 -- Výpočet výsledků kola
+  \item UC17 -- Zobrazení výsledků a pořadí
 \end{itemize}
 
 \subsubsection*{Číselníky}
 \begin{itemize}
-  \item 18 -- Správa kategorií
-  \item 19 -- Správa organizátorů
+  \item UC18 -- Správa kategorií
+  \item UC19 -- Správa organizátorů
 \end{itemize}
 
 \subsection{Use case model}
@@ -58,15 +58,15 @@ registraci, zrušení vlastní registrace a odhlášení) a
 \textbf{Administrátor} (dědí oprávnění soutěžícího a přidává správu soutěží,
 soutěžících, potvrzování plateb, zadávání pokusů a výpočet výsledků).
 
-\diagram{ucty}{0.75}{Use case diagram -- účty a přístup}
+\diagram{ucty}{0.75}{Use case diagram -- účty a přístup (UC01, UC02)}
 
-\diagram{soutezici}{0.75}{Use case diagram -- správa soutěžících}
+\diagram{soutezici}{0.75}{Use case diagram -- správa soutěžících (UC03--UC05)}
 
-\diagram{souteze}{0.85}{Use case diagram -- soutěže a číselníky}
+\diagram{souteze}{0.85}{Use case diagram -- soutěže a číselníky (UC06--UC08, UC18, UC19)}
 
-\diagram{registrace}{0.80}{Use case diagram -- registrace}
+\diagram{registrace}{0.80}{Use case diagram -- registrace (UC09--UC12)}
 
-\diagram{vysledky}{0.80}{Use case diagram -- kola a výsledky}
+\diagram{vysledky}{0.80}{Use case diagram -- kola a výsledky (UC13--UC17)}
 
 \subsection{UC01 -- Přihlášení uživatele}
 \begin{itemize}
@@ -212,15 +212,15 @@ Následující diagramy rozpracovávají hlavní toky vybraných use case.
 Každý diagram respektuje validace a rozhodovací body implementované
 ve službách.
 
-\diagram{aktivita-prihlaseni}{0.70}{Diagram aktivit -- přihlášení uživatele}
+\diagram{aktivita-prihlaseni}{0.70}{Diagram aktivit -- přihlášení uživatele (UC01)}
 
-\diagram{aktivita-soutez}{0.70}{Diagram aktivit -- vytvoření soutěže}
+\diagram{aktivita-soutez}{0.70}{Diagram aktivit -- vytvoření soutěže (UC06)}
 
-\diagram{aktivita-registrace}{0.70}{Diagram aktivit -- registrace a potvrzení platby}
+\diagram{aktivita-registrace}{0.70}{Diagram aktivit -- registrace a potvrzení platby (UC09, UC10)}
 
-\diagram{aktivita-zapis-pokusu}{0.70}{Diagram aktivit -- zápis pokusu}
+\diagram{aktivita-zapis-pokusu}{0.70}{Diagram aktivit -- zápis pokusu (UC14)}
 
-\diagram{aktivita-vysledky}{0.70}{Diagram aktivit -- výpočet výsledků a pořadí}
+\diagram{aktivita-vysledky}{0.70}{Diagram aktivit -- výpočet výsledků a pořadí (UC16)}
 
 \subsection{Mapování implementovaných use case}
 \begin{itemize}

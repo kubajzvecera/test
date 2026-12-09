@@ -70,9 +70,6 @@ public class Solve {
         this.penalty = penalty;
     }
 
-    /**
-     * Vrátí čas po započtení penalizace, nebo null pro DNF.
-     */
     public Integer getFinalTimeMs() {
         if (penalty == Penalty.DNF) {
             return null;

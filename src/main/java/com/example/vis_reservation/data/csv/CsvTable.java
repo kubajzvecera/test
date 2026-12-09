@@ -11,9 +11,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Jedna CSV tabulka v paměti. Řádky jsou mapy sloupec -> hodnota.
- */
 public final class CsvTable {
 
     private final List<String> header;

@@ -23,10 +23,6 @@ import com.example.vis_reservation.data.identitymap.IdentityMap;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Sdílený kontext CSV DAO. Všechny DAO vidí stejný {@link CsvStore},
- * takže změny v rámci jednoho Unit of Work jsou konzistentní.
- */
 public final class CsvDataContext {
 
     private final CsvStore store;
@@ -46,9 +42,6 @@ public final class CsvDataContext {
         return store;
     }
 
-    /**
-     * Vrátí kanonickou instanci z Identity Map, pokud je k dispozici.
-     */
     public <T> T canonical(Class<T> type, long id, T value) {
         if (identityMap == null || value == null) {
             return value;

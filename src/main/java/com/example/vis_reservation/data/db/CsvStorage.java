@@ -24,13 +24,6 @@ import com.example.vis_reservation.domain.User;
 import java.nio.file.Path;
 import java.util.List;
 
-/**
- * Inicializace CSV úložiště. Vytvoří soubory s hlavičkami a při prvním
- * spuštění naplní ukázková data stejná jako SQL varianta.
- *
- * <p>Logika záměrně zůstává v datové vrstvě; služby ani controllery o
- * existenci CSV souborů nevědí.</p>
- */
 public final class CsvStorage {
 
     private final TextConnector connector;
@@ -43,9 +36,6 @@ public final class CsvStorage {
         this.connector = connector;
     }
 
-    /**
-     * Vytvoří devět CSV souborů s hlavičkou, pokud ještě neexistují.
-     */
     public void createTables() {
         for (String table : List.of(
                 CsvSchema.ORGANIZER,
@@ -61,10 +51,6 @@ public final class CsvStorage {
         }
     }
 
-    /**
-     * Naplní prázdné tabulky ukázkovými daty. Existující data se
-     * nepřepisují, takže uživatelské změny zůstanou zachované.
-     */
     public void seedData() {
         seedOrganizers();
         seedCompetitors();
