@@ -51,24 +51,13 @@
 
 \subsection{Use case model}
 
-V systému vystupují tři aktéři v hierarchii dědičnosti:
-\textbf{Nepřihlášený uživatel} (prohlížení veřejných seznamů a přihlášení),
-\textbf{Soutěžící} (dědí oprávnění nepřihlášeného uživatele a přidává
-registraci, zrušení vlastní registrace a odhlášení) a
-\textbf{Administrátor} (dědí oprávnění soutěžícího a přidává správu soutěží,
-soutěžících, potvrzování plateb, zadávání pokusů a výpočet výsledků).
+V systému vystupují tři aktéři: \textbf{Nepřihlášený uživatel} (přihlášení a
+prohlížení veřejných výsledků), \textbf{Soutěžící} (odhlášení, registrace na
+soutěž a prohlížení vlastních výsledků) a \textbf{Administrátor} (dědí
+oprávnění soutěžícího a přidává správu soutěží, potvrzování plateb, zápis
+pokusů a výpočet výsledků).
 
-\diagram{ucty}{0.75}{Use case diagram -- účty a přístup (UC01, UC02)}
-
-\diagram{soutezici}{0.75}{Use case diagram -- správa soutěžících (UC03--UC05)}
-
-\diagram{souteze}{0.85}{Use case diagram -- soutěže a číselníky (UC06--UC08, UC18, UC19)}
-
-\diagram{registrace}{0.80}{Use case diagram -- registrace (UC09--UC12)}
-
-\diagram{vysledky}{0.80}{Use case diagram -- kola a výsledky (UC13--UC17)}
-
-\diagram{use-case-prehled}{0.95}{Souhrnný use case diagram -- hlavní netriviální případy užití}
+\diagram{use-case-prehled}{0.95}{Use case diagram -- hlavní netriviální případy užití}
 
 \subsection{UC01 -- Přihlášení uživatele}
 \begin{itemize}
@@ -89,6 +78,8 @@ soutěžících, potvrzování plateb, zadávání pokusů a výpočet výsledk�
     \end{itemize}
   \item \textbf{Výstup:} Přihlášený uživatel v kontextu aplikace.
 \end{itemize}
+
+\diagram{aktivita-prihlaseni}{0.70}{Diagram aktivit -- přihlášení uživatele (UC01)}
 
 \subsection{UC02 -- Odhlášení uživatele}
 \begin{itemize}
@@ -120,6 +111,8 @@ soutěžících, potvrzování plateb, zadávání pokusů a výpočet výsledk�
     \end{itemize}
   \item \textbf{Výstup:} Nová soutěž připravená pro registrace a kola.
 \end{itemize}
+
+\diagram{aktivita-soutez}{0.70}{Diagram aktivit -- vytvoření soutěže (UC06)}
 
 \subsection{UC09 -- Registrace soutěžícího na soutěž}
 \begin{itemize}
@@ -155,6 +148,8 @@ soutěžících, potvrzování plateb, zadávání pokusů a výpočet výsledk�
   \item \textbf{Výstup:} Potvrzená a zaplacená registrace.
 \end{itemize}
 
+\diagram{aktivita-registrace}{0.70}{Diagram aktivit -- registrace a potvrzení platby (UC09, UC10)}
+
 \subsection{UC14 -- Zápis pokusu (solve)}
 \begin{itemize}
   \item \textbf{Aktér:} Administrátor.
@@ -177,6 +172,8 @@ soutěžících, potvrzování plateb, zadávání pokusů a výpočet výsledk�
   \item \textbf{Výstup:} Uložený pokus v kole.
 \end{itemize}
 
+\diagram{aktivita-zapis-pokusu}{0.70}{Diagram aktivit -- zápis pokusu (UC14)}
+
 \subsection{UC16 -- Výpočet výsledků kola}
 \begin{itemize}
   \item \textbf{Aktér:} Administrátor.
@@ -194,6 +191,8 @@ soutěžících, potvrzování plateb, zadávání pokusů a výpočet výsledk�
   \item \textbf{Výstup:} Výsledky kola s pořadím a postupujícími.
 \end{itemize}
 
+\diagram{aktivita-vysledky}{0.70}{Diagram aktivit -- výpočet výsledků a pořadí (UC16)}
+
 \subsection{UC17 -- Zobrazení výsledků a pořadí}
 \begin{itemize}
   \item \textbf{Aktéři:} Nepřihlášený uživatel, Soutěžící, Administrátor.
@@ -207,22 +206,6 @@ soutěžících, potvrzování plateb, zadávání pokusů a výpočet výsledk�
     \end{enumerate}
   \item \textbf{Výstup:} Tabulka výsledků a pořadí.
 \end{itemize}
-
-\subsection{Diagramy aktivit}
-
-Následující diagramy rozpracovávají hlavní toky vybraných use case.
-Každý diagram respektuje validace a rozhodovací body implementované
-ve službách.
-
-\diagram{aktivita-prihlaseni}{0.70}{Diagram aktivit -- přihlášení uživatele (UC01)}
-
-\diagram{aktivita-soutez}{0.70}{Diagram aktivit -- vytvoření soutěže (UC06)}
-
-\diagram{aktivita-registrace}{0.70}{Diagram aktivit -- registrace a potvrzení platby (UC09, UC10)}
-
-\diagram{aktivita-zapis-pokusu}{0.70}{Diagram aktivit -- zápis pokusu (UC14)}
-
-\diagram{aktivita-vysledky}{0.70}{Diagram aktivit -- výpočet výsledků a pořadí (UC16)}
 
 \subsection{Mapování implementovaných use case}
 \begin{itemize}
