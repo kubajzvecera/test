@@ -1,0 +1,31 @@
+flowchart LR
+  Guest["👥 Nepřihlášený uživatel"]
+  Competitor["👤 Soutěžící"]
+  Admin["👑 Administrátor"]
+
+  Admin -- "dědí" --> Competitor
+
+  subgraph SYS["Speedcubing – hlavní (netriviální) případy užití"]
+    UC01([UC01 Přihlášení uživatele])
+    UC02([UC02 Odhlášení uživatele])
+    UC06([UC06 Vytvoření soutěže])
+    UC09([UC09 Registrace na soutěž])
+    UC10([UC10 Potvrzení a zaplacení])
+    UC14([UC14 Zápis pokusu])
+    UC16([UC16 Výpočet výsledků kola])
+    UC17([UC17 Zobrazení výsledků a pořadí])
+  end
+
+  Guest --> UC01
+  Guest --> UC17
+  Competitor --> UC02
+  Competitor --> UC09
+  Competitor --> UC17
+  Admin --> UC06
+  Admin --> UC10
+  Admin --> UC14
+  Admin --> UC16
+
+  UC10 -. "rozšiřuje" .-> UC09
+  UC16 -. "čte pokusy" .-> UC14
+  UC17 -. "čte výsledky" .-> UC16
